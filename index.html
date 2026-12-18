@@ -47,6 +47,18 @@
   body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
   header, main { position: relative; z-index: 1; }
+  /* Fest wie eine App: Kopfzeile oben und Weiter-Leiste unten stehen still, nur der Inhalt dazwischen scrollt senkrecht.
+     Kein seitliches Verschieben und kein Nachfedern („Gummiband“) am Rand. */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  header { flex: none; }
+  #scroller { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none; position: relative; z-index: 1; }
+  #footbar { flex: none; position: relative; z-index: 20; padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+    background: linear-gradient(180deg, #2c1b10 0%, #1c110a 100%);
+    box-shadow: 0 -6px 18px rgba(0,0,0,.5), inset 0 2px 0 rgba(212,175,55,.55); }
+  #footbar:empty { display: none; }
+  #footbar > .navbar { max-width: 968px; margin: 0 auto; }
 
   /* Kopfzeile wie die Bande eines Pokertischs */
   header { position: sticky; top: 0; z-index: 20; padding: calc(env(safe-area-inset-top) + 12px) 22px 0;
@@ -77,7 +89,7 @@
     border: 1px dashed currentColor; }
   nav .step.active .n { background: var(--gold); color: #2a1c05; border: 0; }
 
-  main { max-width: 1000px; margin: 0 auto; padding: 22px 16px calc(env(safe-area-inset-bottom) + 48px); }
+  main { max-width: 1000px; margin: 0 auto; padding: 22px 16px 28px; }
   main.enter { animation: enter .38s cubic-bezier(.2,.8,.2,1); }
   @keyframes enter { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
 
@@ -260,7 +272,8 @@
     nav .step.active { font-size: 13px; flex: 2.2; }
     nav .step.active .n { margin-right: 6px; }
     nav .step.title { font-size: 15px; }
-    main { padding: 14px 10px calc(env(safe-area-inset-bottom) + 40px); }
+    main { padding: 14px 10px 20px; }
+    #footbar { padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px); }
     .card { padding: 14px; border-radius: 16px; margin-bottom: 14px; }
     .card h2 { font-size: 18px; margin-bottom: 10px; }
     .title-xl { font-size: 21px; }
@@ -318,7 +331,8 @@
   <radialGradient id="gloss" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
   <radialGradient id="inlay" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#e6dcc2"/></radialGradient>
 </defs></svg>
-<main id="app"></main>
+<div id="scroller"><main id="app"></main></div>
+<footer id="footbar"></footer>
 <dialog id="dlg"></dialog>
 
 <script>
@@ -598,6 +612,8 @@ try { migrate(); } catch (e) { console.error(e); } // Fehler zeigt danach die No
 
 /* ---------- Ansichten ---------- */
 const app = document.getElementById("app");
+const scroller = document.getElementById("scroller"), footbar = document.getElementById("footbar");
+const scrollTop = () => { scroller.scrollTop = 0; };
 const views = {};
 const STEPS = [["sets", "Chip-Set"], ["newgame", "Spieler"], ["game", "Spiel"], ["end", "Abrechnung"]];
 const VALID = { idle: ["sets", "newgame", "history"], game: ["game", "end", "exit"] };
@@ -635,7 +651,7 @@ views.sets = () => {
       </div>
       <p class="muted">Kleine Rundungsdifferenzen werden so verteilt, dass am Ende alle Überweisungen genau aufgehen.</p>
     </div>
-    <div class="row" style="justify-content:flex-end"><button class="btn" data-act="goto" data-to="newgame">Weiter: Spieler wählen →</button></div>`;
+    <div class="row navbar" style="justify-content:flex-end"><button class="btn" data-act="goto" data-to="newgame">Weiter: Spieler wählen →</button></div>`;
 };
 
 function rosterList(selectedIds, actToggle, showDelete) {
@@ -663,7 +679,7 @@ views.newgame = () => {
         <button class="btn sec" data-act="addRoster">Speichern</button>
       </div>
     </div>
-    <div class="row spread">
+    <div class="row spread navbar">
       <button class="btn sec" data-act="goto" data-to="sets">← Chip-Sets</button>
       <button class="btn" data-act="startGame" ${sel.length < 2 ? "disabled" : ""}>Spiel mit ${sel.length} Spielern starten →</button>
     </div>`;
@@ -700,7 +716,7 @@ views.game = () => {
       </div>
       <div class="sticky-sum row spread"><span>Im Spiel insgesamt</span><span class="big">${M("table", countsValue(set.chips, issued))}</span></div>
     </div>
-    <div class="row spread"><button class="btn danger" data-act="cancelGame">Spiel verwerfen</button>
+    <div class="row spread navbar"><button class="btn danger" data-act="cancelGame">Spiel verwerfen</button>
       <button class="btn" data-act="goto" data-to="end">Spielende: Chips zählen →</button></div>`;
 };
 
@@ -740,7 +756,7 @@ views.end = () => {
     </div>`;
   }
   return `<p class="muted">Gib für jeden Spieler ein, wie viele Chips er von jeder Sorte noch hat.</p>${playerCards}${check}${result}
-    <div class="row spread"><button class="btn sec" data-act="goto" data-to="game">← Zurück zum Spiel</button>
+    <div class="row spread navbar"><button class="btn sec" data-act="goto" data-to="game">← Zurück zum Spiel</button>
       <button class="btn" data-act="finish" ${mism.length ? "disabled" : ""}>Spielende bestätigen und speichern</button></div>`;
 };
 
@@ -751,7 +767,7 @@ const backupCard = () => `<div class="card"><h2>Daten sichern</h2>
       <button class="btn sec" data-act="backupPick">Backup laden</button>
       <input type="file" id="backupFile" accept=".json,application/json" data-act="backupImport" hidden></div></div>`;
 views.history = () => {
-  const back = `<div class="row" style="margin-bottom:16px"><button class="btn sec" data-act="goto" data-to="sets">← Zurück</button></div>`;
+  const back = `<div class="row navbar"><button class="btn sec" data-act="goto" data-to="sets">← Zurück</button></div>`;
   if (!S.history.length) return back + `<div class="card empty">Noch keine abgeschlossenen Spiele.</div>` + backupCard();
   return back + S.history.slice().reverse().map((h, idx) => `<div class="card">
     <div class="row spread"><h2 style="margin:0">${new Date(h.ended).toLocaleString("de-DE")}</h2><span class="muted">${esc(h.setName)} · ${h.rows.length} Spieler</span></div>
@@ -820,10 +836,14 @@ function renderView() {
     nav.innerHTML = STEPS.map(([k, l], i) => `<span class="step ${i === cur ? "active" : i < cur ? "done" : ""}"><span class="n">${i < cur ? "✓" : i + 1}</span>${l}</span>`).join("");
   }
   document.getElementById("histBtn").style.display = S.game || S.tab === "history" ? "none" : "";
-  const y = window.scrollY;
+  const y = scroller.scrollTop;
   app.innerHTML = views[S.tab]();
+  // Weiter-/Zurück-Leiste unten fest anzeigen (die Knöpfe funktionieren dort genauso)
+  footbar.textContent = "";
+  const navbar = app.querySelector(":scope > .navbar");
+  if (navbar) footbar.appendChild(navbar);
   if (lastTab !== S.tab) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); lastTab = S.tab; }
-  window.scrollTo(0, y);
+  scroller.scrollTop = y;
   animateMoney(); mount3D(app); bump = null;
   if (pendingRain) { chipRain(pendingRain); pendingRain = null; }
 }
@@ -881,7 +901,7 @@ views.exit = () => {
   }
   return `<p class="muted">Zwischenabrechnung: Zähle die Chips aller Spieler am Tisch. Die Chips von ${esc(me.name)} kommen danach aus dem Spiel.</p>
     ${cards}${check}${res}
-    <div class="row spread"><button class="btn sec" data-act="exitCancel">← Abbrechen</button>
+    <div class="row spread navbar"><button class="btn sec" data-act="exitCancel">← Abbrechen</button>
       <button class="btn" data-act="exitOk" ${mism.length ? "disabled" : ""}>Bezahlt, Ausstieg bestätigen</button></div>`;
 };
 function openAddPlayer() {
@@ -921,7 +941,7 @@ function handle(el, ev) {
   if (isInput && ev.type === "click") return;
   const g = S.game;
   switch (act) {
-    case "goto": S.tab = el.dataset.to; window.scrollTo(0, 0); break;
+    case "goto": S.tab = el.dataset.to; scrollTop(); break;
     case "pickSet": S.activeSet = el.value; break;
     case "addSet": { const s = { id: uid(), name: "Neues Set", chips: [], start: {} }; S.sets.push(s); S.activeSet = s.id; break; }
     case "dupSet": { const c = JSON.parse(JSON.stringify(set)); const map = {};
@@ -955,7 +975,7 @@ function handle(el, ev) {
       if (sel.length < 2) { alert("Bitte mindestens zwei Spieler auswählen."); return; }
       S.game = { started: Date.now(), set: JSON.parse(JSON.stringify(s)), players: [], buys: [], end: {} };
       sel.forEach(p => joinGame(p.name, p.id));
-      S.tab = "game"; window.scrollTo(0, 0); break; }
+      S.tab = "game"; scrollTop(); break; }
     case "addPlayer": openAddPlayer(); return;
     case "joinRoster": { const p = S.roster.find(r => r.id === el.dataset.pid); joinGame(p.name, p.id); dlg.close(); break; }
     case "joinNew": { const p = addToRoster(document.getElementById("dlgName").value); if (!p) return;
@@ -966,14 +986,14 @@ function handle(el, ev) {
       if (active(g).length < 2) { alert("Es muss mindestens ein Spieler im Spiel bleiben."); return; }
       const counts = {};
       for (const p of active(g)) counts[p.id] = { ...(g.end[p.id] || {}) };
-      S.exitDraft = { pid: el.dataset.pid, counts }; S.tab = "exit"; window.scrollTo(0, 0); break; }
+      S.exitDraft = { pid: el.dataset.pid, counts }; S.tab = "exit"; scrollTop(); break; }
     case "exitCount": { const e = S.exitDraft.counts[args.pid] = S.exitDraft.counts[args.pid] || {}; setNum(e, args.chip, args, el); break; }
     case "exitCancel": S.exitDraft = null; S.tab = "game"; break;
     case "exitOk": {
       const d = S.exitDraft, p = g.players.find(x => x.id === d.pid), plan = exitPlan(g, d.pid, d.counts);
       p.left = { counts: d.counts[p.id] || {}, net: plan.net, payments: plan.payments, at: Date.now() };
       for (const o of active(g)) g.end[o.id] = { ...(d.counts[o.id] || {}) }; // Zwischenstand als Startwert fürs Ende
-      delete g.end[p.id]; S.exitDraft = null; S.tab = "game"; window.scrollTo(0, 0); break; }
+      delete g.end[p.id]; S.exitDraft = null; S.tab = "game"; scrollTop(); break; }
     case "undoExit": {
       const p = g.players.find(x => x.id === el.dataset.pid);
       const last = leftPlayers(g).reduce((m, x) => (!m || x.left.at > m.left.at ? x : m), null);
@@ -1010,7 +1030,7 @@ function handle(el, ev) {
       S.history.push({ ended: Date.now(), setName: g.set.name,
         rows: r.rows.map(x => ({ name: x.name, inv: x.inv, fin: x.fin, rounded: x.rounded })),
         tx: [...exitTx(g), ...r.tx.map(t => ({ from: nm(t.from), to: nm(t.to), cents: t.cents }))] });
-      S.game = null; S.tab = "history"; window.scrollTo(0, 0); break; }
+      S.game = null; S.tab = "history"; scrollTop(); break; }
     case "delHistory": if (!confirm("Eintrag löschen?")) return; S.history.splice(+el.dataset.idx, 1); break;
     case "backupExport": backupExport(); return;
     case "backupPick": document.getElementById("backupFile").click(); return;
