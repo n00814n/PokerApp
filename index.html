@@ -183,6 +183,15 @@
   html.has3d .c3d canvas { display: block; width: 100%; height: 100%; }
   html.has3d .c3d.stack { width: 84px; height: 120px; margin: -14px 0 -4px; }
   html.has3d .c3d.single { width: 60px; height: 60px; }
+  /* 3D-Goldtitel: die HTML-Schrift bleibt für Layout und Vorlesen, sichtbar ist das 3D-Canvas */
+  html.has3d .brand.logo3d-on { position: relative; display: inline-block; color: transparent; -webkit-text-fill-color: transparent;
+    background: none !important; filter: none !important; -webkit-text-stroke: 0 !important; animation: none !important; cursor: pointer; }
+  .brand canvas.logo3d { position: absolute; pointer-events: none; }
+  /* Chrom-Knöpfe: Bild eines 3D-gerenderten Metallknopfs */
+  html.chrome3d button.icon { background: var(--chrome-btn) center / 100% 100% no-repeat; color: #1c2226;
+    text-shadow: 0 1px 0 rgba(255,255,255,.75), 0 -1px 0 rgba(0,0,0,.2);
+    box-shadow: 0 4px 7px rgba(0,0,0,.55), 0 1px 1px rgba(0,0,0,.7); border-radius: 50%; }
+  html.chrome3d button.icon:active { filter: brightness(.85); }
   .rain3d { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100; }
   .rain { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
   .rain .drop { position: absolute; top: -80px; animation: fall linear forwards; }

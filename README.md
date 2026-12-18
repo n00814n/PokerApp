@@ -30,8 +30,10 @@ Diese Version ergänzt echte 3D-Effekte mit [Three.js](https://threejs.org) und 
 - 3D-Chipstapel beim Zählen (Spielende, Ausstieg, Nachkauf): Chips fallen bei „+“ auf den Stapel und werden bei „−“ abgehoben.
 - 3D-Stapel bei „Chips im Spiel“ und ein drehender 3D-Chip im Chip-Set.
 - Chip-Regen mit echter Physik, wenn die Abrechnung aufgeht und beim Speichern.
+- Echtes 3D-Metall: Titel „Poker-Kasse“ als Goldschrift mit Prägekante (wandernde Glanzlichter, reagiert nach einem Tipp auf das Neigen des iPads), Goldring und goldener Strichkranz auf den Chips, Chrom-Knöpfe für + und −.
+- Casino-Lichtumgebung für Spiegelungen und Bloom: helle Glanzpunkte strahlen leicht über.
 
-Die Effekte stecken in `fx3d.js` (gebündelt aus `src/fx3d.js`). Fehlt WebGL oder die Datei, zeigt die App automatisch die bisherigen flachen Chips.
+Die Effekte stecken in `fx3d.js` (gebündelt aus `src/`). Die Titel-Schrift `src/cinzel-title.json` erzeugt `npm run font`. Fehlt WebGL oder die Datei, zeigt die App automatisch die bisherigen flachen Chips.
 
 Neu bauen nach Änderungen an `src/fx3d.js`:
 

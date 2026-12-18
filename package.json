@@ -3,11 +3,14 @@
   "private": true,
   "description": "3D-Effekte (Three.js + cannon-es) für die Poker-Kasse",
   "scripts": {
-    "build": "esbuild src/fx3d.js --bundle --minify --format=esm --target=safari15 --outfile=fx3d.js"
+    "build": "esbuild src/fx3d.js --bundle --minify --format=esm --target=safari15 --outfile=fx3d.js",
+    "font": "node tools/make-font.mjs"
   },
   "devDependencies": {
+    "@fontsource/cinzel": "^5.3.1",
     "cannon-es": "0.20.0",
     "esbuild": "^0.25.0",
+    "opentype.js": "^2.0.2",
     "three": "0.187.0"
   }
 }
