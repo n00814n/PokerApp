@@ -64,7 +64,14 @@ const cache = new Map(), ghosts = new Map();
 export function chipMaterials(color, label) {
   const key = color + "|" + label;
   let m = cache.get(key);
-  if (m) return m;
+  if (m) { cache.delete(key); cache.set(key, m); return m; } // zuletzt benutzt nach hinten
+  // beim Ziehen im Farbwähler entstehen viele Farben: alte, nicht mehr benutzte Materialien freigeben
+  while (cache.size >= 40) {
+    const [oldKey, old] = cache.entries().next().value;
+    cache.delete(oldKey);
+    const g = ghosts.get(oldKey); ghosts.delete(oldKey);
+    for (const x of [...old, ...(g || [])]) { for (const t of [x.map, x.roughnessMap, x.metalnessMap]) if (t) t.dispose(); x.dispose(); }
+  }
   const fMap = tex(face(color, label, false), true), fOrm = tex(face(color, label, true), false);
   const sMap = tex(side(color, false), true), sOrm = tex(side(color, true), false);
   const base = { metalness: 1, roughness: 1, clearcoat: 0.7, clearcoatRoughness: 0.2 };

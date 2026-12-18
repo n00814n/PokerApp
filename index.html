@@ -386,6 +386,19 @@ const skey = (action, args) => action + JSON.stringify(args);
 function chip3D(chip, n, key, mode = "stack", size = 56) {
   return `<span class="c3d ${mode}" data-key="${esc(key)}" data-n="${n}" data-mode="${mode}" data-color="${esc(chip.color)}" data-label="${esc(chip.label)}">${chipSVG(chip, size, key)}</span>`;
 }
+// Chip-Vorschau in der Zeile des Farbwählers aktualisieren (höchstens einmal pro Bild)
+let previewQueued = null;
+function previewChip(el, set, chip) {
+  const td = el.closest("tr") && el.closest("tr").querySelector("td");
+  if (!td) return;
+  if (!previewQueued) requestAnimationFrame(() => {
+    const q = previewQueued; previewQueued = null;
+    if (!q.td.isConnected) return;
+    q.td.innerHTML = chip3D(q.chip, q.set.start[q.chip.id] || 0, skey("startCount", { set: q.set.id, chip: q.chip.id }), "single", 52);
+    mount3D(q.td);
+  });
+  previewQueued = { td, set, chip };
+}
 function mount3D(root) { if (window.Chip3D) window.Chip3D.mount(root); }
 function chipStep(chip, size, action, args, value) {
   return `<div class="chipcol">${chip3D(chip, value, skey(action, args), "stack", size)}${stepper(action, args, value)}</div>`;
@@ -922,7 +935,9 @@ function handle(el, ev) {
       set.chips.push({ id: uid(), label: "?", color: "#7b1fa2", cents: max ? max * 2 : 100 }); set.chips.sort(byValue); break; }
     case "delChip": set.chips = set.chips.filter(c => c !== chip); delete set.start[chip.id]; break;
     case "chipLabel": chip.label = el.value.slice(0, 5); break;
-    case "chipColor": chip.color = el.value; break;
+    case "chipColor": // nur die Vorschau neu zeichnen: ein Neuaufbau der Seite würde den offenen Farbwähler zerstören
+      if (chip.color !== el.value) { chip.color = el.value; save(); previewChip(el, set, chip); }
+      return;
     case "chipValue": { const v = parseEur(el.value); if (v !== null && v >= 0) chip.cents = v; set.chips.sort(byValue); break; }
     case "startCount": setNum(setById(args.set).start, args.chip, args, el); break;
     case "rounding": S.rounding = parseInt(el.value, 10); break;
@@ -1008,7 +1023,7 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-act]"); if (a && a.tagName === "BUTTON") handle(a, e);
 });
 document.addEventListener("change", e => { const a = e.target.closest("[data-act]"); if (a) handle(a, e); });
-document.addEventListener("input", e => { if (e.target.dataset.act === "setName") handle(e.target, e); });
+document.addEventListener("input", e => { const act = e.target.dataset.act; if (act === "setName" || act === "chipColor") handle(e.target, e); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   if (e.target.id === "newName") handle(document.querySelector('[data-act="addRoster"]'), { type: "click" });
