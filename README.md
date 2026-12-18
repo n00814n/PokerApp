@@ -11,3 +11,20 @@ Die ganze App steckt in einer Datei (`index.html`) und speichert ihre Daten loka
 1. Den Link oben in Safari öffnen.
 2. Auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.
 3. Die App startet danach wie eine normale App vom Home-Bildschirm.
+
+## 3D-Version (Test-Branch `claude/project-thread-6f9j22`)
+
+Diese Version ergänzt echte 3D-Effekte mit [Three.js](https://threejs.org) und der Physik-Bibliothek [cannon-es](https://github.com/pmndrs/cannon-es):
+
+- 3D-Chipstapel beim Zählen (Spielende, Ausstieg, Nachkauf): Chips fallen bei „+“ auf den Stapel und werden bei „−“ abgehoben.
+- 3D-Stapel bei „Chips im Spiel“ und ein drehender 3D-Chip im Chip-Set.
+- Chip-Regen mit echter Physik, wenn die Abrechnung aufgeht und beim Speichern.
+
+Die Effekte stecken in `fx3d.js` (gebündelt aus `src/fx3d.js`). Fehlt WebGL oder die Datei, zeigt die App automatisch die bisherigen flachen Chips.
+
+Neu bauen nach Änderungen an `src/fx3d.js`:
+
+```
+npm install
+npm run build
+```
