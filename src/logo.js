@@ -53,7 +53,8 @@ export function initLogo(el, reduced) {
     // vertikal: Schrift an die Grundlinie des HTML-Titels setzen (grob mittig, Cinzel hat hohe Versalien)
     mesh.position.y = -th * 0.02;
   }
-  new ResizeObserver(resize).observe(el);
+  let onResize = () => {}, onTilt = () => {};
+  new ResizeObserver(() => { resize(); onResize(); }).observe(el);
   resize();
 
   // Neigen des Geräts (iOS fragt nach Erlaubnis, deshalb erst nach einem Tipp auf den Titel)
@@ -61,7 +62,9 @@ export function initLogo(el, reduced) {
   const onOrient = e => {
     if (e.gamma == null) return;
     const cl = v => Math.max(-1, Math.min(1, v));
-    ty = cl(e.gamma / 35); tx = cl((e.beta - 50) / 35);
+    const nx = cl((e.beta - 50) / 35), ny = cl(e.gamma / 35);
+    if (Math.abs(nx - tx) + Math.abs(ny - ty) < 0.02) return; // kleine Zitterbewegungen ignorieren
+    tx = nx; ty = ny; lastInput = performance.now(); onTilt();
   };
   const enableTilt = () => {
     if (tiltOn) return;
@@ -74,16 +77,50 @@ export function initLogo(el, reduced) {
   // auf Geräten ohne Erlaubnisabfrage (Android) gleich aktivieren
   if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") enableTilt();
 
-  const t0 = performance.now();
-  function frame(now) {
-    const t = reduced ? 0 : (now - t0) / 1000;
-    tiltX += (tx - tiltX) * 0.08; tiltY += (ty - tiltY) * 0.08;
-    group.rotation.y = Math.sin(t * 0.55) * 0.13 + tiltY * 0.35;
-    group.rotation.x = Math.sin(t * 0.37) * 0.06 - tiltX * 0.22;
-    // die Lichtumgebung dreht sich langsam: Glanzlichter wandern über die Buchstaben
-    scene.environmentRotation.set(0.25 + tiltX * 0.5, t * 0.45 + tiltY * 1.4, 0);
+  // Sparsam animieren: nur in kurzen Glanz-Phasen und mit höchstens 30 Bildern pro Sekunde.
+  // Dazwischen steht der Titel still und kostet keinen Akku. Bei „Bewegung reduzieren“ gibt es nur ein ruhiges Standbild.
+  const FRAME_MS = 1000 / 30, BURST_MS = 3500, PAUSE_MS = 15000, IDLE_MS = 120000;
+  let clock = 0, last = 0, lastDraw = 0, until = 0, raf = 0, lastInput = performance.now();
+  const draw = () => {
+    group.rotation.y = Math.sin(clock * 0.55) * 0.13 + tiltY * 0.35;
+    group.rotation.x = Math.sin(clock * 0.37) * 0.06 - tiltX * 0.22;
+    // die Lichtumgebung dreht sich: Glanzlichter wandern über die Buchstaben
+    scene.environmentRotation.set(0.25 + tiltX * 0.5, clock * 0.45 + tiltY * 1.4, 0);
     if (cw) bloom.render(scene, cam);
-    requestAnimationFrame(frame);
+  };
+  function frame(now) {
+    raf = 0;
+    const settling = Math.abs(tx - tiltX) + Math.abs(ty - tiltY) > 0.002;
+    if (now >= until && !settling) { last = 0; schedule(); return; }
+    raf = requestAnimationFrame(frame);
+    if (now - lastDraw < FRAME_MS - 2) return;
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now; lastDraw = now;
+    if (now < until) clock += dt;
+    const k = 1 - Math.pow(0.92, dt * 60);
+    tiltX += (tx - tiltX) * k; tiltY += (ty - tiltY) * k;
+    draw();
   }
-  requestAnimationFrame(frame);
+  function play(ms) {
+    if (reduced) { draw(); return; }
+    until = Math.max(until, performance.now() + ms);
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  // nächste Glanz-Phase planen, aber nur, solange jemand die App benutzt
+  let timer = 0;
+  function schedule() {
+    clearTimeout(timer);
+    if (reduced || document.hidden) return;
+    if (performance.now() - lastInput > IDLE_MS) return;
+    timer = setTimeout(() => play(BURST_MS), PAUSE_MS);
+  }
+  const wake = () => { const idle = performance.now() - lastInput > IDLE_MS; lastInput = performance.now(); if (idle) play(BURST_MS); else if (!raf) schedule(); };
+  addEventListener("pointerdown", wake, { passive: true });
+  addEventListener("keydown", wake);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else play(BURST_MS); });
+  el.addEventListener("click", () => play(BURST_MS));
+  onTilt = () => { if (!reduced) play(600); };
+  onResize = () => draw();
+  draw();
+  play(BURST_MS);
 }
