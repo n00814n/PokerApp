@@ -319,15 +319,254 @@
     dialog { width: 96vw; padding: 16px; border-radius: 18px; }
     dialog h2 { font-size: 19px; }
   }
+
+  /* =====================================================================
+     Design „Grüner Salon“: dunkler Smaragd-Filz, Glas-Karten mit Goldkante,
+     zentrierter Goldtitel mit Pik, Schrittanzeige mit Kreisen, große Gold-Taste unten.
+     ===================================================================== */
+  :root { --em1: #0f4a31; --em2: #0a3423; --em3: #04170f; --glass: rgba(10, 38, 26, .78); --edge: rgba(226, 190, 100, .26);
+    --soft: rgba(255,255,255,.1); --txt2: #c7cfc6; }
+  html { background: var(--em3); }
+  body { background:
+      radial-gradient(ellipse 70% 38% at 50% 0%, rgba(70, 170, 110, .28), transparent 75%),
+      radial-gradient(ellipse 110% 80% at 50% 35%, var(--em1) 0%, var(--em2) 50%, var(--em3) 100%); }
+  body::after { background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 50%, rgba(0,0,0,.6) 100%); }
+  .ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
+
+  /* Zierde: Spielkarten oben links, Chipstapel oben rechts, Lichtschein */
+  .decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .decor > span { position: absolute; display: block; }
+  .decor svg { width: 100%; height: 100%; display: block; }
+  .deco-cards { left: -34px; top: calc(env(safe-area-inset-top) - 26px); width: 150px; height: 176px; opacity: .8;
+    filter: blur(.6px) drop-shadow(0 10px 14px rgba(0,0,0,.6)); }
+  .deco-chips { right: -28px; top: calc(env(safe-area-inset-top) - 12px); width: 170px; height: 146px; opacity: .85;
+    filter: blur(1px) drop-shadow(0 10px 14px rgba(0,0,0,.6)); }
+  .deco-glow { left: 50%; top: 0; width: 520px; height: 200px; transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 30%, rgba(255, 214, 120, .13), transparent 70%); }
+
+  /* Kopf: Pik, Goldtitel zwischen zwei Linien, Schritt-Kreise */
+  header { position: relative; padding: calc(env(safe-area-inset-top) + 10px) 16px 4px; background: none; box-shadow: none; text-align: center; }
+  header h1 { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .logo-spade { display: block; width: 40px; height: 40px; margin-bottom: -2px; filter: drop-shadow(0 0 8px rgba(255, 205, 100, .45)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+  .logo-spade svg { width: 100%; height: 100%; display: block; }
+  .titlerow { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; max-width: 560px; }
+  .gline { flex: 1 1 0; max-width: 120px; height: 1.5px; background: linear-gradient(90deg, transparent, rgba(232, 196, 100, .9)); }
+  .gline.r { background: linear-gradient(270deg, transparent, rgba(232, 196, 100, .9)); }
+  .brand { font-size: 38px; letter-spacing: .02em; line-height: 1.15; white-space: nowrap; }
+  /* Glanz des 3D-Titels an den Rändern des Canvas weich ausblenden (sonst sieht man ein helles Rechteck auf dem Filz) */
+  .brand canvas.logo3d {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent), linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent), linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-composite: intersect; }
+  #histBtn { position: absolute; z-index: 3; right: 12px; top: calc(env(safe-area-inset-top) + 10px);
+    display: inline-flex; align-items: center; gap: 6px; font: 600 14px "Inter", sans-serif; color: #f1e3b8;
+    background: rgba(4, 22, 14, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    border: 1px solid rgba(226, 190, 100, .4); border-radius: 99px; padding: 7px 13px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+
+  nav { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 560px; margin: 10px auto 6px; }
+  nav .step { flex: none; display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0 !important; border-image: none !important;
+    font-size: 16px; font-weight: 600; color: rgba(225, 232, 224, .55); background: none !important; -webkit-text-fill-color: currentColor; filter: none; }
+  nav .step .l { display: none; white-space: nowrap; }
+  nav .step .n { width: 36px; height: 36px; margin: 0; display: inline-grid; place-items: center; border-radius: 50%; font-size: 16px; font-weight: 600;
+    border: 1.5px solid rgba(214, 186, 112, .55); color: rgba(235, 225, 196, .75); background: rgba(0,0,0,.18); }
+  nav .step.done .n { color: #f6dc8a; border-color: rgba(232, 196, 100, .9); background: rgba(232, 196, 100, .1); }
+  nav .step.active { color: #fff; font-weight: 700; }
+  nav .step.active .l { display: inline; }
+  nav .step.active .n { border: 0; color: #2a1a03; font-weight: 800; background: radial-gradient(circle at 40% 30%, #fff1b8, #f0c75a 45%, #b9861f 100%);
+    box-shadow: 0 0 0 3px rgba(240, 199, 90, .18), 0 0 18px rgba(240, 199, 90, .55), inset 0 -2px 3px rgba(110, 70, 8, .5); }
+  nav .sline { flex: 1 1 0; min-width: 14px; max-width: 90px; height: 1.5px; background: rgba(214, 186, 112, .35); }
+  nav .sline.on { background: linear-gradient(90deg, rgba(240, 199, 90, .9), rgba(240, 199, 90, .5)); }
+  nav .step.title { font-family: "Cinzel", Georgia, serif; font-size: 18px; color: #f6dc8a; letter-spacing: .04em; padding: 4px 0 6px; }
+
+  main { padding-top: 12px; }
+
+  /* Glas-Karten mit feiner Goldkante und Lichtkante oben */
+  .card { background: linear-gradient(180deg, rgba(22, 66, 45, .78) 0%, var(--glass) 120px, rgba(6, 26, 17, .86) 100%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid var(--edge); border-radius: 24px; padding: 22px;
+    box-shadow: 0 24px 48px rgba(0,0,0,.45), inset 0 1px 0 rgba(255, 240, 200, .1), inset 0 0 0 1px rgba(255,255,255,.02); }
+  .card::before { content: ""; position: absolute; left: 14%; right: 14%; top: -1px; height: 1.5px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 226, 150, .95), transparent); filter: drop-shadow(0 0 6px rgba(255, 210, 110, .8)); }
+  .card h2 { font-size: 20px; }
+  .card h3 { color: var(--txt2); }
+  .flabel { display: block; margin: 18px 2px 8px; color: #b9c8bd; font-size: 16px; font-weight: 500; letter-spacing: .01em; }
+  .card > .flabel:first-child { margin-top: 0; }
+  .sechead { display: flex; align-items: center; gap: 14px; margin: 26px 2px 14px !important; font-size: 14px !important; letter-spacing: .16em !important;
+    color: #a9bdb0 !important; font-weight: 600; }
+  .sechead::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(214, 186, 112, .4), transparent); }
+
+  /* Eingabefelder */
+  input[type=text], input[type=number], select, textarea { border-radius: 14px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255,255,255,.14);
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.35); padding: 13px 16px; }
+  input.goldfield { border-color: rgba(232, 196, 100, .75); font-size: 18px; padding: 14px 18px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.4), 0 0 14px rgba(232, 196, 100, .12); }
+  .selwrap { position: relative; }
+  .selwrap > select { width: 100%; -webkit-appearance: none; appearance: none; padding: 15px 52px 15px 60px; font-size: 18px; font-weight: 600;
+    border-color: rgba(214, 186, 112, .45); background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.22)); }
+  .selwrap > .ico { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .selwrap > .coins { left: 18px; width: 28px; height: 28px; }
+  .selwrap > .ico:last-child { right: 18px; width: 22px; height: 22px; color: #e8ecea; }
+
+  /* Knöpfe */
+  button.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 16px; padding: 14px 20px; font-size: 17px;
+    color: #2b1a02; text-shadow: 0 1px 0 rgba(255, 246, 210, .6); border: 1px solid rgba(120, 80, 10, .6);
+    background: linear-gradient(180deg, #fff0b8 0%, #f6d77e 18%, #e4b54f 52%, #c8932c 82%, #a87318 100%);
+    box-shadow: 0 10px 26px rgba(214, 160, 50, .28), 0 4px 0 #7a520e, inset 0 1px 0 rgba(255, 252, 230, .95), inset 0 -2px 4px rgba(120, 76, 8, .35); }
+  button.btn:active { transform: translateY(2px); box-shadow: 0 4px 12px rgba(214, 160, 50, .25), 0 2px 0 #7a520e, inset 0 1px 0 rgba(255, 252, 230, .8); }
+  button.btn .ico { width: 22px; height: 22px; }
+  button.btn.sec { color: #eef3ef; text-shadow: 0 1px 1px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.13);
+    background: linear-gradient(180deg, #2a4538 0%, #1a3127 55%, #132820 100%);
+    box-shadow: 0 6px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 3px rgba(0,0,0,.25); }
+  button.btn.sec:active { box-shadow: 0 2px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1); }
+  button.btn.danger { color: #ffe6e1; text-shadow: 0 1px 1px rgba(0,0,0,.5); border: 1px solid rgba(255, 120, 120, .35);
+    background: linear-gradient(180deg, #b83a45 0%, #8e1f2c 55%, #6e1420 100%);
+    box-shadow: 0 6px 18px rgba(160, 30, 45, .35), inset 0 1px 0 rgba(255, 200, 200, .35), inset 0 -2px 3px rgba(0,0,0,.25); }
+  button.btn.ghost { color: #e9d9a6; text-shadow: none; background: rgba(0,0,0,.12); border: 1.5px dashed rgba(214, 186, 112, .45); box-shadow: none; }
+  button.btn.ghost::after { display: none; }
+  .btnrow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .btnrow3 > .btn { padding: 13px 8px; min-width: 0; }
+
+  /* Runde Symbolknöpfe und Zähler wie ein Bedienfeld */
+  button.icon, html.chrome3d button.icon { width: 44px; height: 44px; border-radius: 50%; color: #eef3ef; text-shadow: 0 1px 1px rgba(0,0,0,.6);
+    background: linear-gradient(180deg, #2a4538, #132820); border: 1px solid rgba(255,255,255,.14); filter: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.14); }
+  .stepper { gap: 0; padding: 0; border-radius: 15px; background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.08);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.45); }
+  .stepper button.icon, html.chrome3d .stepper button.icon { width: 58px; height: 46px; border-radius: 14px; font-size: 26px; font-weight: 400; line-height: 1; }
+  .stepper button.icon:active, html.chrome3d .stepper button.icon:active { transform: translateY(1px); filter: brightness(1.2); }
+  .stepper input.num { width: 64px; padding: 0 2px; border: 0; background: none; box-shadow: none; font-size: 19px; font-weight: 600; color: #f4f6f4; }
+  .stepper input.num:focus { box-shadow: none; color: #f6dc8a; }
+
+  /* Chip-Zeilen im Chip-Set */
+  .chiplist { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .chiprow { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 14px 18px 14px 12px;
+    border-radius: 20px; border: 1px solid rgba(255,255,255,.09);
+    background: linear-gradient(180deg, rgba(30, 74, 52, .55), rgba(8, 30, 20, .6)); box-shadow: 0 8px 20px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06); }
+  .cr-chip { display: grid; place-items: center; }
+  .cr-chip .chip svg { width: 72px; height: 72px; }
+  html.has3d .cr-chip .c3d.single { width: 104px; height: 104px; margin: -12px; }
+  .cr-mid { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .cr-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .chiprow input.lbl { width: 100%; min-width: 0; max-width: 120px; padding: 2px 4px; font-size: 26px; font-weight: 700; color: #fff; background: none; border: 0;
+    border-bottom: 1px dashed transparent; border-radius: 0; box-shadow: none; }
+  .chiprow input.lbl:focus { border-bottom-color: rgba(232, 196, 100, .8); box-shadow: none; }
+  input[type=color].swatch { -webkit-appearance: none; appearance: none; flex: none; width: 52px; height: 40px; padding: 0; border: 0; border-radius: 12px;
+    background: none; box-shadow: 0 4px 10px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.2); cursor: pointer; overflow: hidden; }
+  input[type=color].swatch::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type=color].swatch::-webkit-color-swatch { border: 0; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 6px rgba(0,0,0,.25); }
+  input[type=color].swatch::-moz-color-swatch { border: 0; border-radius: 12px; }
+  .cr-val { align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 8px;
+    padding-left: 14px; border-left: 1px solid rgba(255,255,255,.1); }
+  .moneywrap { display: inline-flex; align-items: baseline; gap: 5px; font-size: 20px; color: #f0f2ef; }
+  .moneywrap input.money { width: 78px; padding: 2px 0; font-size: 20px; text-align: right; color: #f0f2ef; background: none; border: 0;
+    border-bottom: 1px dashed transparent; border-radius: 0; box-shadow: none; }
+  .moneywrap input.money:focus { border-bottom-color: rgba(232, 196, 100, .8); box-shadow: none; }
+  .xbtn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; border: 0; background: none; color: rgba(230, 236, 232, .45); }
+  .xbtn:active { color: #ff9c8c; background: rgba(255,255,255,.06); }
+  .xbtn .ico { width: 20px; height: 20px; }
+  .addchip { width: 100%; margin-top: 14px; }
+
+  /* Summe: Goldkarte mit Chipstapel */
+  .sticky-sum { border-radius: 20px; border: 1px solid rgba(232, 196, 100, .5);
+    background: radial-gradient(ellipse 70% 120% at 85% 100%, rgba(240, 190, 80, .16), transparent 70%), linear-gradient(180deg, #18291f, #0b1711);
+    box-shadow: 0 -10px 30px rgba(0,0,0,.35), 0 12px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(255, 236, 180, .18); }
+  .sticky-sum .big { font-size: 30px; }
+  .sumcard { position: sticky; bottom: 8px; display: flex; align-items: stretch; justify-content: space-between; padding: 0; margin-top: 18px; overflow: hidden; min-height: 132px; }
+  .sum-txt { position: relative; z-index: 1; padding: 16px 20px 14px; flex: 1 1 auto; min-width: 0; }
+  .sum-l { display: flex; align-items: center; gap: 10px; color: #dfe6e0; font-size: 16px; }
+  .sum-l .coins { width: 26px; height: 26px; }
+  .sum-chips { margin: 4px 0 0 36px; font-size: 24px; font-weight: 700; color: #fff; }
+  .sum-line { height: 1px; margin: 10px 0 6px; max-width: 280px; background: linear-gradient(90deg, rgba(232, 196, 100, .7), transparent); }
+  .sumcard .big { font-size: 42px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+  .sum-art { position: absolute; right: -6px; bottom: -4px; width: 230px; height: 156px; pointer-events: none; }
+  .sum-art svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+
+  /* Untere Leiste: große Gold-Taste auf dem Filz */
+  #footbar { background: linear-gradient(180deg, rgba(4, 23, 15, 0), rgba(4, 23, 15, .92) 40%); box-shadow: none; padding: 8px 16px calc(env(safe-area-inset-bottom) + 12px); }
+  #footbar > .navbar { flex-wrap: nowrap; gap: 12px; }
+  #footbar > .navbar > .btn { flex: 1 1 0; min-height: 60px; font-size: 18px; border-radius: 18px; }
+  #footbar > .navbar > .btn.sec, #footbar > .navbar > .btn.danger { flex: 0 1 auto; }
+  #footbar .btn.cta { font-size: 19px; font-weight: 800; }
+  #footbar .btn.cta .ico { width: 26px; height: 26px; }
+
+  .tx.flat { border-radius: 16px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.1); }
+  dialog { background: linear-gradient(180deg, #154530, #0a2419); border: 1px solid rgba(232, 196, 100, .45); border-radius: 24px; }
+
+  @media (max-width: 640px) {
+    header { padding: calc(env(safe-area-inset-top) + 6px) 12px 2px; }
+    .logo-spade { width: 32px; height: 32px; }
+    .brand { font-size: 30px; }
+    .titlerow { gap: 12px; }
+    #histBtn { right: 8px; top: calc(env(safe-area-inset-top) + 6px); padding: 8px; }
+    #histBtn span { display: none; }
+    #histBtn .ico { width: 20px; height: 20px; }
+    .deco-cards { width: 118px; height: 140px; left: -40px; }
+    .deco-chips { width: 120px; height: 104px; right: -30px; opacity: .55; }
+    nav { gap: 8px; margin: 8px auto 4px; padding: 0 6px; }
+    nav .step { font-size: 15px; gap: 8px; }
+    nav .step .n { width: 32px; height: 32px; font-size: 15px; }
+    nav .step.active { flex: none; font-size: 15px; }
+    nav .step.active .n { margin: 0; }
+    .sechead { font-size: 12.5px !important; letter-spacing: .1em !important; gap: 10px; white-space: nowrap; }
+    main { padding: 8px 12px 18px; }
+    .card { padding: 16px; border-radius: 22px; }
+    .flabel { font-size: 15px; margin-top: 14px; }
+    .selwrap > select { font-size: 17px; padding: 13px 46px 13px 54px; }
+    .btnrow3 { gap: 8px; }
+    .btnrow3 > .btn { padding: 12px 4px; font-size: 15px; gap: 7px; }
+    .btnrow3 > .btn .ico { width: 19px; height: 19px; }
+    .chiplist { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .chiprow { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px 12px 12px 8px; }
+    .cr-chip .chip svg { width: 60px; height: 60px; }
+    html.has3d .cr-chip .c3d.single { width: 86px; height: 86px; margin: -11px; }
+    .chiprow input.lbl { font-size: 22px; }
+    input[type=color].swatch { width: 42px; height: 34px; }
+    .stepper button.icon, html.chrome3d .stepper button.icon { width: 46px; height: 42px; font-size: 24px; }
+    .stepper input.num { width: 46px; font-size: 17px; }
+    .cr-val { padding-left: 10px; }
+    .moneywrap, .moneywrap input.money { font-size: 17px; }
+    .moneywrap input.money { width: 54px; }
+    .sumcard { min-height: 100px; bottom: 6px; }
+    .sum-txt { padding: 12px 16px 10px; }
+    .sum-l { font-size: 14px; gap: 8px; }
+    .sum-l .coins { width: 22px; height: 22px; }
+    .sum-chips { font-size: 18px; margin: 2px 0 0 30px; }
+    .sum-line { margin: 7px 0 4px; max-width: 200px; }
+    .sumcard .big { font-size: 30px; }
+    .sum-art { width: 150px; height: 102px; right: -10px; }
+    #footbar { padding: 6px 12px calc(env(safe-area-inset-bottom) + 10px); }
+    #footbar > .navbar > .btn { min-height: 56px; font-size: 16px; padding: 12px 14px; }
+    #footbar .btn.cta { font-size: 17px; }
+    #footbar > .navbar { gap: 10px; }
+    #footbar > .navbar > .btn.back { flex: none; width: 58px; padding: 0; }
+    #footbar > .navbar > .btn.back span { display: none; }
+    #footbar > .navbar > .btn.danger { padding: 10px 12px; font-size: 15px; max-width: 40%; }
+    nav { gap: 6px; }
+  }
+  @media (max-width: 370px) {
+    .brand { font-size: 25px; }
+    .stepper button.icon, html.chrome3d .stepper button.icon { width: 40px; }
+    .stepper input.num { width: 38px; }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<div class="decor" aria-hidden="true"><span class="deco-cards"></span><span class="deco-chips"></span><span class="deco-glow"></span></div>
 <header>
-  <h1><span><span class="brand goldtext shimmer">Poker-Kasse</span><span class="suits">♠<span class="r">♥</span>♣<span class="r">♦</span></span></span><span class="hbtns"><button id="histBtn" data-act="goto" data-to="history">Verlauf</button></span></h1>
+  <button id="histBtn" data-act="goto" data-to="history" aria-label="Verlauf"></button>
+  <h1><span class="logo-spade" aria-hidden="true"></span>
+    <span class="titlerow"><i class="gline"></i><span class="brand goldtext shimmer">Poker-Kasse</span><i class="gline r"></i></span></h1>
   <nav id="nav"></nav>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gSide" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5a3a08"/><stop offset=".18" stop-color="#b8862a"/><stop offset=".38" stop-color="#ffe9a6"/><stop offset=".55" stop-color="#e2b350"/><stop offset=".82" stop-color="#94661a"/><stop offset="1" stop-color="#4a2f06"/></linearGradient>
+  <radialGradient id="gTop" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff4c4"/><stop offset=".35" stop-color="#f0cd6a"/><stop offset=".75" stop-color="#b9862a"/><stop offset="1" stop-color="#6f4a0c"/></radialGradient>
+  <linearGradient id="dSide" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#050807"/><stop offset=".35" stop-color="#2c332f"/><stop offset=".6" stop-color="#151a17"/><stop offset="1" stop-color="#030504"/></linearGradient>
+  <radialGradient id="dTop" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#3a423d"/><stop offset=".7" stop-color="#141917"/><stop offset="1" stop-color="#060908"/></radialGradient>
+  <linearGradient id="gStroke" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff3c0"/><stop offset=".45" stop-color="#e8bf57"/><stop offset="1" stop-color="#9a6a17"/></linearGradient>
+  <linearGradient id="cardFace" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd3d6"/></linearGradient>
   <radialGradient id="gloss" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
   <radialGradient id="inlay" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#e6dcc2"/></radialGradient>
 </defs></svg>
@@ -368,6 +607,67 @@ const setById = id => S.sets.find(s => s.id === id);
 const countsValue = (chips, counts) => chips.reduce((a, c) => a + (counts[c.id] || 0) * c.cents, 0);
 const countsTotal = counts => Object.values(counts).reduce((a, b) => a + b, 0);
 
+/* ---------- Symbole und Zierbilder ---------- */
+const svgI = (d, extra = "") => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
+const SPADE = "M12 2.5C9.6 6 4 9.3 4 13.3a4.2 4.2 0 0 0 7 3.1c-.2 1.9-.9 3.3-2.3 4.6h6.6c-1.4-1.3-2.1-2.7-2.3-4.6a4.2 4.2 0 0 0 7-3.1c0-4-5.6-7.3-8-10.8Z";
+const ICO = {
+  plus: svgI(`<path d="M12 5v14M5 12h14"/>`),
+  copy: svgI(`<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>`),
+  trash: svgI(`<path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6M18.5 6l-.9 13.2A2 2 0 0 1 15.6 21H8.4a2 2 0 0 1-2-1.8L5.5 6M10 10.5v6.5M14 10.5v6.5"/>`),
+  users: svgI(`<path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1.5a4 4 0 0 0-3-3.9M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/>`),
+  right: svgI(`<path d="M5 12h14M13 6l6 6-6 6"/>`),
+  left: svgI(`<path d="M19 12H5M11 6l-6 6 6 6"/>`),
+  chev: svgI(`<path d="M6 9l6 6 6-6"/>`),
+  hist: svgI(`<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/>`),
+  coins: `<svg class="ico coins" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="url(#gStroke)" stroke-width="1.7">
+    <ellipse cx="11" cy="5.5" rx="7" ry="2.6"/><path d="M4 5.5v3c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-3"/>
+    <path d="M4 8.5v3c0 1.4 3.1 2.6 7 2.6 1.1 0 2.1-.1 3-.3M4 11.5v3c0 1.4 3.1 2.6 7 2.6.7 0 1.4 0 2-.1M4 14.5v3c0 1.4 3.1 2.6 7 2.6"/>
+    <ellipse cx="17" cy="15" rx="5" ry="2"/><path d="M12 15v3.5c0 1.1 2.2 2 5 2s5-.9 5-2V15"/></svg>`,
+};
+// Stapel aus Chips als SVG (gold oder schwarz), für die Summe und die Zierde oben rechts
+function chipCyl(cx, baseY, rx, n, dark, top = true) {
+  const ry = rx * .34, t = rx * .2, side = dark ? "url(#dSide)" : "url(#gSide)", face = dark ? "url(#dTop)" : "url(#gTop)";
+  const stripe = dark ? "rgba(214,178,92,.75)" : "rgba(255,246,214,.55)";
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const y = baseY - (i + 1) * t;
+    s += `<path d="M${cx - rx} ${y}v${t}a${rx} ${ry} 0 0 0 ${2 * rx} 0v${-t}z" fill="${side}" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>`;
+    for (const k of [-.72, -.2, .34, .8]) s += `<rect x="${cx + k * rx - rx * .05}" y="${y + ry * Math.sqrt(1 - k * k) + t * .1}" width="${rx * .1}" height="${t * .8}" fill="${stripe}"/>`;
+  }
+  if (top) {
+    const y = baseY - n * t;
+    s += `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${face}" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>
+      <ellipse cx="${cx}" cy="${y}" rx="${rx * .68}" ry="${ry * .68}" fill="none" stroke="${dark ? "rgba(214,178,92,.6)" : "rgba(120,80,10,.45)"}" stroke-width="${rx * .05}"/>`;
+  }
+  return s;
+}
+function goldStackArt() {
+  return `<svg viewBox="0 0 220 150" aria-hidden="true">
+    <defs><radialGradient id="sumGlow"><stop offset="0" stop-color="#f6cf6a" stop-opacity=".35"/><stop offset="1" stop-color="#f6cf6a" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="135" cy="128" rx="100" ry="22" fill="url(#sumGlow)"/>
+    <ellipse cx="150" cy="140" rx="80" ry="9" fill="rgba(0,0,0,.45)"/>
+    ${chipCyl(46, 138, 30, 3, false)}
+    ${chipCyl(176, 140, 34, 13, false)}
+    ${chipCyl(126, 136, 32, 6, false)}
+    <g transform="translate(112 92) rotate(-18)">
+      <ellipse cx="4" cy="4" rx="34" ry="37" fill="#6a4508"/>
+      <ellipse cx="0" cy="0" rx="34" ry="37" fill="url(#gTop)" stroke="rgba(70,40,4,.6)"/>
+      <ellipse cx="0" cy="0" rx="25" ry="27" fill="none" stroke="rgba(110,70,8,.55)" stroke-width="2.4" stroke-dasharray="5 4"/>
+      <path d="${SPADE}" transform="translate(-13 -14) scale(1.08)" fill="#fff2c2" stroke="rgba(110,70,8,.6)" stroke-width=".8"/>
+    </g></svg>`;
+}
+function decoChipsArt() {
+  return `<svg viewBox="0 0 200 170">${chipCyl(150, 120, 34, 9, true)}${chipCyl(78, 150, 36, 6, true)}${chipCyl(170, 168, 38, 4, false)}</svg>`;
+}
+function decoCardsArt() {
+  const card = (rot, x, y) => `<g transform="translate(${x} ${y}) rotate(${rot})">
+    <rect x="0" y="0" width="96" height="136" rx="9" fill="url(#cardFace)" stroke="rgba(0,0,0,.35)"/>
+    <text x="12" y="34" font-family="Georgia, serif" font-weight="700" font-size="30" fill="#141414">A</text>
+    <path d="${SPADE}" transform="translate(13 40) scale(.9)" fill="#141414"/>
+    <path d="${SPADE}" transform="translate(26 50) scale(1.85)" fill="#141414"/></g>`;
+  return `<svg viewBox="0 0 170 200">${card(-30, -18, 70)}${card(-14, 34, 22)}</svg>`;
+}
+
 function textColor(hex) {
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#1c2420" : "#ffffff";
@@ -403,12 +703,12 @@ function chip3D(chip, n, key, mode = "stack", size = 56) {
 // Chip-Vorschau in der Zeile des Farbwählers aktualisieren (höchstens einmal pro Bild)
 let previewQueued = null;
 function previewChip(el, set, chip) {
-  const td = el.closest("tr") && el.closest("tr").querySelector("td");
+  const td = el.closest(".chiprow") && el.closest(".chiprow").querySelector(".cr-chip");
   if (!td) return;
   if (!previewQueued) requestAnimationFrame(() => {
     const q = previewQueued; previewQueued = null;
     if (!q.td.isConnected) return;
-    q.td.innerHTML = chip3D(q.chip, q.set.start[q.chip.id] || 0, skey("startCount", { set: q.set.id, chip: q.chip.id }), "single", 52);
+    q.td.innerHTML = chip3D(q.chip, q.set.start[q.chip.id] || 0, skey("startCount", { set: q.set.id, chip: q.chip.id }), "single", 72);
     mount3D(q.td);
   });
   previewQueued = { td, set, chip };
@@ -622,28 +922,42 @@ views.sets = () => {
   const set = setById(S.activeSet);
   const startVal = countsValue(set.chips, set.start);
   const chips = set.chips.map(c => `
-    <tr>
-      <td>${chip3D(c, set.start[c.id] || 0, skey("startCount", { set: set.id, chip: c.id }), "single", 52)}</td>
-      <td><input type="text" class="lbl" style="width:80px" value="${esc(c.label)}" data-act="chipLabel" data-set-id="${set.id}" data-chip="${c.id}" placeholder="Aufdruck"></td>
-      <td><input type="color" value="${c.color}" data-act="chipColor" data-set-id="${set.id}" data-chip="${c.id}"></td>
-      <td><input class="money" type="text" inputmode="decimal" value="${(c.cents / 100).toFixed(2).replace(".", ",")}" data-act="chipValue" data-set-id="${set.id}" data-chip="${c.id}"> €</td>
-      <td>${stepper("startCount", { set: set.id, chip: c.id }, set.start[c.id] || 0)}</td>
-      <td class="r"><button class="icon" data-act="delChip" data-set-id="${set.id}" data-chip="${c.id}" title="Chip entfernen">×</button></td>
-    </tr>`).join("");
-  return `<div class="card">
-      <div class="row">
-        <select data-act="pickSet" style="flex:1;min-width:200px;font-weight:600">${S.sets.map(s => `<option value="${s.id}" ${s.id === set.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
-        <button class="btn sec" data-act="addSet">+ Neu</button>
-        <button class="btn sec" data-act="dupSet" data-set-id="${set.id}">Kopieren</button>
-        <button class="btn danger" data-act="delSet" data-set-id="${set.id}">Löschen</button>
+    <div class="chiprow">
+      <div class="cr-chip">${chip3D(c, set.start[c.id] || 0, skey("startCount", { set: set.id, chip: c.id }), "single", 72)}</div>
+      <div class="cr-mid">
+        <div class="cr-top">
+          <input type="text" class="lbl" value="${esc(c.label)}" data-act="chipLabel" data-set-id="${set.id}" data-chip="${c.id}" placeholder="Aufdruck" aria-label="Aufdruck">
+          <input type="color" class="swatch" value="${c.color}" data-act="chipColor" data-set-id="${set.id}" data-chip="${c.id}" aria-label="Farbe">
+        </div>
+        ${stepper("startCount", { set: set.id, chip: c.id }, set.start[c.id] || 0)}
       </div>
-      <h3>Name des Sets</h3>
-      <input type="text" value="${esc(set.name)}" data-act="setName" data-set-id="${set.id}" style="width:100%">
-      <h3>Chips (sortiert nach Euro-Wert)</h3>
-      <table class="chiptable"><thead><tr><th></th><th>Aufdruck</th><th>Farbe</th><th>Wert</th><th>Start pro Spieler</th><th></th></tr></thead>
-      <tbody>${chips || `<tr><td colspan="6" class="empty">Noch keine Chips</td></tr>`}</tbody></table>
-      <div class="row" style="margin-top:12px"><button class="btn sec" data-act="addChip" data-set-id="${set.id}">+ Chip hinzufügen</button></div>
-      <div class="sticky-sum row spread"><span>Startkapital pro Spieler: <b>${countsTotal(set.start)} Chips</b></span><span class="big">${M("start", startVal)}</span></div>
+      <div class="cr-val">
+        <label class="moneywrap"><input class="money" type="text" inputmode="decimal" value="${(c.cents / 100).toFixed(2).replace(".", ",")}" data-act="chipValue" data-set-id="${set.id}" data-chip="${c.id}" aria-label="Wert in Euro"><span>€</span></label>
+        <button class="xbtn" data-act="delChip" data-set-id="${set.id}" data-chip="${c.id}" title="Chip entfernen" aria-label="Chip entfernen">${ICO.trash}</button>
+      </div>
+    </div>`).join("");
+  return `<div class="card maincard">
+      <label class="flabel">Chip-Set auswählen</label>
+      <div class="selwrap">${ICO.coins}<select data-act="pickSet">${S.sets.map(s => `<option value="${s.id}" ${s.id === set.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>${ICO.chev}</div>
+      <div class="btnrow3">
+        <button class="btn sec" data-act="addSet">${ICO.plus}<span>Neu</span></button>
+        <button class="btn sec" data-act="dupSet" data-set-id="${set.id}">${ICO.copy}<span>Kopieren</span></button>
+        <button class="btn danger" data-act="delSet" data-set-id="${set.id}">${ICO.trash}<span>Löschen</span></button>
+      </div>
+      <label class="flabel">Name des Sets</label>
+      <input type="text" class="goldfield" value="${esc(set.name)}" data-act="setName" data-set-id="${set.id}" style="width:100%">
+      <h3 class="sechead">Chips (sortiert nach Euro-Wert)</h3>
+      <div class="chiplist">${chips || `<p class="empty">Noch keine Chips</p>`}</div>
+      <button class="btn ghost addchip" data-act="addChip" data-set-id="${set.id}">${ICO.plus}<span>Chip hinzufügen</span></button>
+      <div class="sumcard sticky-sum">
+        <div class="sum-txt">
+          <div class="sum-l">${ICO.coins}<span>Startkapital pro Spieler</span></div>
+          <div class="sum-chips">${countsTotal(set.start)} Chips</div>
+          <div class="sum-line"></div>
+          <div class="big">${M("start", startVal)}</div>
+        </div>
+        <div class="sum-art">${goldStackArt()}</div>
+      </div>
     </div>
     <div class="card"><h2>Rundung bei der Abrechnung</h2>
       <div class="row"><span>Beträge runden auf</span>
@@ -651,7 +965,7 @@ views.sets = () => {
       </div>
       <p class="muted">Kleine Rundungsdifferenzen werden so verteilt, dass am Ende alle Überweisungen genau aufgehen.</p>
     </div>
-    <div class="row navbar" style="justify-content:flex-end"><button class="btn" data-act="goto" data-to="newgame">Weiter: Spieler wählen →</button></div>`;
+    <div class="row navbar"><button class="btn cta" data-act="goto" data-to="newgame">${ICO.users}<span>Weiter: Spieler wählen</span>${ICO.right}</button></div>`;
 };
 
 function rosterList(selectedIds, actToggle, showDelete) {
@@ -833,7 +1147,7 @@ function renderView() {
   else if (S.tab === "exit") nav.innerHTML = `<span class="step title">Zwischenabrechnung: Ausstieg</span>`;
   else {
     const cur = STEPS.findIndex(st => st[0] === S.tab);
-    nav.innerHTML = STEPS.map(([k, l], i) => `<span class="step ${i === cur ? "active" : i < cur ? "done" : ""}"><span class="n">${i < cur ? "✓" : i + 1}</span>${l}</span>`).join("");
+    nav.innerHTML = STEPS.map(([k, l], i) => `${i ? `<i class="sline${i <= cur ? " on" : ""}"></i>` : ""}<span class="step ${i === cur ? "active" : i < cur ? "done" : ""}"><span class="n">${i < cur ? "✓" : i + 1}</span><span class="l">${l}</span></span>`).join("");
   }
   document.getElementById("histBtn").style.display = S.game || S.tab === "history" ? "none" : "";
   const y = scroller.scrollTop;
@@ -842,6 +1156,12 @@ function renderView() {
   footbar.textContent = "";
   const navbar = app.querySelector(":scope > .navbar");
   if (navbar) footbar.appendChild(navbar);
+  // Pfeile als Symbole statt Textzeichen
+  footbar.querySelectorAll("button.btn").forEach(b => {
+    const t = b.innerHTML.trim();
+    if (t.endsWith("→")) b.innerHTML = `<span>${t.slice(0, -1).trim()}</span>${ICO.right}`;
+    else if (t.startsWith("←")) { b.innerHTML = `${ICO.left}<span>${t.slice(1).trim()}</span>`; b.classList.add("back"); b.setAttribute("aria-label", t.slice(1).trim()); }
+  });
   if (lastTab !== S.tab) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); lastTab = S.tab; }
   scroller.scrollTop = y;
   animateMoney(); mount3D(app); bump = null;
@@ -1050,6 +1370,10 @@ document.addEventListener("keydown", e => {
   if (e.target.id === "dlgName") handle(document.querySelector('[data-act="joinNew"]'), { type: "click" });
 });
 
+document.querySelector(".deco-cards").innerHTML = decoCardsArt();
+document.querySelector(".deco-chips").innerHTML = decoChipsArt();
+document.querySelector(".logo-spade").innerHTML = `<svg viewBox="0 0 24 24"><path d="${SPADE}" fill="none" stroke="url(#gStroke)" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+document.getElementById("histBtn").innerHTML = `${ICO.hist}<span>Verlauf</span>`;
 render();
 
 /* ---------- Offline-Start und dauerhafter Speicher ---------- */
