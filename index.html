@@ -549,6 +549,41 @@
     .stepper button.icon, html.chrome3d .stepper button.icon { width: 40px; }
     .stepper input.num { width: 38px; }
   }
+
+  /* ---------- Feinschliff 22.12.: klarere Kontraste, keine Browser-Pfeile im Zahlenfeld, schönerer Löschen-Knopf ---------- */
+  /* Browser-eigene Auf/Ab-Pfeile im Zahlenfeld ausblenden (dafür gibt es − und +) */
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+  /* Hauptkarte etwas dunkler, damit die Chip-Karten sich abheben */
+  .card { background: linear-gradient(180deg, rgba(18, 58, 40, .82) 0%, rgba(8, 32, 22, .86) 140px, rgba(4, 20, 13, .9) 100%);
+    border-color: rgba(226, 190, 100, .34); }
+  .flabel { color: #d3ddd5; }
+  .sechead { color: #c3d2c7 !important; }
+  .card h3 { color: #c3d2c7; }
+  .muted, .hint { color: #c4cbbb; }
+  /* Chip-Karten: hellere Fläche, klare Kante, Lichtkante oben */
+  .chiprow { border: 1px solid rgba(255, 255, 255, .17);
+    background: linear-gradient(180deg, rgba(52, 112, 82, .62) 0%, rgba(26, 70, 50, .6) 55%, rgba(14, 46, 32, .7) 100%);
+    box-shadow: 0 10px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0,0,0,.25); }
+  .chiprow input.lbl { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .cr-val { border-left-color: rgba(255, 255, 255, .2); }
+  .moneywrap, .moneywrap input.money { color: #ffffff; font-weight: 600; }
+  input[type=color].swatch { box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 0 1.5px rgba(255,255,255,.35); }
+  /* Zähler: tiefe Mulde in der Mitte, helle Knöpfe links und rechts */
+  .stepper { background: rgba(0, 0, 0, .55); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 2px 6px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.08); }
+  .stepper button.icon, html.chrome3d .stepper button.icon { color: #ffffff;
+    background: linear-gradient(180deg, #4a6b5b 0%, #2c4a3c 50%, #1f3a2e 100%); border: 1px solid rgba(255, 255, 255, .26);
+    box-shadow: 0 3px 8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -2px 3px rgba(0,0,0,.25); }
+  .stepper input.num { color: #ffffff; font-weight: 700; }
+  /* Nebenknöpfe etwas heller abgesetzt */
+  button.btn.sec { border-color: rgba(255,255,255,.2); background: linear-gradient(180deg, #3a5a4a 0%, #24402f 55%, #1a3326 100%); }
+  /* Löschen-Knopf in der Chip-Karte: runder, leicht roter Knopf */
+  .xbtn { width: 40px; height: 40px; border-radius: 50%; color: #ffb1a6;
+    background: radial-gradient(circle at 50% 30%, rgba(200, 60, 70, .45), rgba(110, 20, 32, .55) 75%);
+    border: 1px solid rgba(255, 140, 130, .45); box-shadow: 0 3px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255, 200, 190, .25); transition: transform .1s, filter .15s; }
+  .xbtn:hover { filter: brightness(1.15); }
+  .xbtn:active { transform: scale(.92); color: #fff; background: radial-gradient(circle at 50% 30%, #c43c48, #7a1624 75%); }
+  .xbtn .ico { width: 21px; height: 21px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -613,7 +648,9 @@ const SPADE = "M12 2.5C9.6 6 4 9.3 4 13.3a4.2 4.2 0 0 0 7 3.1c-.2 1.9-.9 3.3-2.3
 const ICO = {
   plus: svgI(`<path d="M12 5v14M5 12h14"/>`),
   copy: svgI(`<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>`),
-  trash: svgI(`<path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6M18.5 6l-.9 13.2A2 2 0 0 1 15.6 21H8.4a2 2 0 0 1-2-1.8L5.5 6M10 10.5v6.5M14 10.5v6.5"/>`),
+  trash: `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 5.5V4.3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.2"/><rect x="3.6" y="5.5" width="16.8" height="2.6" rx="1.3" fill="currentColor" stroke="none"/>
+    <path d="M5.8 9.6h12.4l-.95 9.9a2.2 2.2 0 0 1-2.2 2H8.95a2.2 2.2 0 0 1-2.2-2Z" fill="currentColor" fill-opacity=".2"/><path d="M10 12.6v5.6M14 12.6v5.6"/></svg>`,
   users: svgI(`<path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1.5a4 4 0 0 0-3-3.9M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/>`),
   right: svgI(`<path d="M5 12h14M13 6l6 6-6 6"/>`),
   left: svgI(`<path d="M19 12H5M11 6l-6 6 6 6"/>`),
