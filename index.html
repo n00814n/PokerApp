@@ -575,6 +575,8 @@
     background: linear-gradient(180deg, #4a6b5b 0%, #2c4a3c 50%, #1f3a2e 100%); border: 1px solid rgba(255, 255, 255, .26);
     box-shadow: 0 3px 8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -2px 3px rgba(0,0,0,.25); }
   .stepper input.num { color: #ffffff; font-weight: 700; }
+  /* Zähler nur so breit wie seine Knöpfe (sonst wird er in der Chip-Karte auf volle Breite gezogen und rechts bleibt eine leere Mulde) */
+  .cr-mid .stepper { align-self: flex-start; }
   /* Nebenknöpfe etwas heller abgesetzt */
   button.btn.sec { border-color: rgba(255,255,255,.2); background: linear-gradient(180deg, #3a5a4a 0%, #24402f 55%, #1a3326 100%); }
   /* Löschen-Knopf in der Chip-Karte: runder, leicht roter Knopf */
