@@ -32,6 +32,7 @@ Diese Version ergänzt echte 3D-Effekte mit [Three.js](https://threejs.org) und 
 - Chip-Regen mit echter Physik, wenn die Abrechnung aufgeht und beim Speichern.
 - Echtes 3D-Metall: Titel „Poker-Kasse“ als Goldschrift mit Prägekante (wandernde Glanzlichter, reagiert nach einem Tipp auf das Neigen des iPads), Goldring und goldener Strichkranz auf den Chips, Chrom-Knöpfe für + und −.
 - Casino-Lichtumgebung für Spiegelungen und Bloom: helle Glanzpunkte strahlen leicht über.
+- Vorberechnetes Metall (`src/metal.js`): Gold- und Silberprofil für Knöpfe, goldenes Pik, Münzstapel und Zier-Chips werden beim Start einmal in 3D gerendert und als Bilder eingesetzt. Ein Glanzstreifen folgt dem Neigen des Geräts (das iPad fragt beim ersten Tippen einmal nach Erlaubnis) und läuft beim Antippen über die Tasten.
 
 Die Effekte stecken in `fx3d.js` (gebündelt aus `src/`). Die Titel-Schrift `src/cinzel-title.json` erzeugt `npm run font`. Fehlt WebGL oder die Datei, zeigt die App automatisch die bisherigen flachen Chips.
 

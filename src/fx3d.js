@@ -11,6 +11,7 @@ import { chipMaterials, ghostMaterials, chipGeo, H } from "./chips.js";
 import { initLogo } from "./logo.js";
 import { chromeButtonImage } from "./chrome.js";
 import { rain } from "./rain.js";
+import { renderMetal } from "./metal.js";
 
 const MAXV = 20;         // so viele Chips zeigt ein Stapel höchstens
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -187,5 +188,16 @@ async function start() {
     root.classList.add("chrome3d");
   } catch (e) { console.warn("Chrom-Knöpfe nicht verfügbar", e); }
   try { initLogo(document.querySelector(".brand"), reduced); } catch (e) { console.warn("3D-Titel nicht verfügbar", e); }
+  // vorberechnetes Metall (Gold-/Silber-Knöpfe, Pik, Münzstapel, Zier-Chips) kurz nach dem Start, damit die Seite sofort steht
+  setTimeout(() => {
+    try {
+      const m = renderMetal(DPR());
+      window.METAL = m;
+      root.style.setProperty("--gold-plate", `url(${m.gold})`);
+      root.style.setProperty("--silver-plate", `url(${m.silver})`);
+      root.classList.add("metal3d");
+      window.dispatchEvent(new Event("metal-ready"));
+    } catch (e) { console.warn("Metall nicht verfügbar", e); }
+  }, 60);
 }
 start();

@@ -1,7 +1,7 @@
 /* Poker-Kasse: Service Worker für den Offline-Start.
    Seite: erst Netz (max. 3 s), sonst die gespeicherte Version. Icons/Manifest/fx3d.js: aus dem Cache, im Hintergrund aktualisiert.
    Bei Änderungen an index.html muss hier nichts geändert werden, die Seite wird bei jedem Online-Start aktualisiert. */
-const CACHE = "poker-kasse-v2";
+const CACHE = "poker-kasse-v3";
 const SHELL = ["./", "index.html", "fx3d.js", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
