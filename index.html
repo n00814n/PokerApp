@@ -36,6 +36,7 @@
   /* kein Doppeltipp-Zoom in Safari, wenn man schnell auf + oder − tippt */
   html, body, button, input, select, a, label, .c3d { touch-action: manipulation; }
   html { background: var(--felt-dark); }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* Safari vergrößert Text im Querformat sonst von selbst */
   body { margin: 0; color: var(--ink); min-height: 100vh;
     font: 17px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background:
@@ -659,6 +660,71 @@
   .card { box-shadow: 0 28px 56px rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.3), inset 0 1px 0 rgba(255, 240, 200, .12); }
   .chiprow { box-shadow: 0 14px 26px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0,0,0,.25); }
   html.has3d .c3d canvas { filter: drop-shadow(0 7px 6px rgba(0,0,0,.5)); }
+  /* ---------- iPhone im Querformat: flacher Kopf in einer Zeile, schmale Summenleiste, mehr Platz für den Inhalt ----------
+     Mindestbreite, damit eine eingeblendete Tastatur im Hochformat (Android) nicht als Querformat zählt. */
+  @media (min-width: 560px) and (max-height: 500px) {
+    :root { --padl: max(12px, env(safe-area-inset-left)); --padr: max(12px, env(safe-area-inset-right)); }
+    .decor > .deco-cards, .decor > .deco-chips { display: none; }
+    /* Kopf: Titel links, Schritte in der Mitte, Verlauf rechts */
+    header { display: flex; align-items: center; gap: 16px; padding: calc(env(safe-area-inset-top) + 4px) var(--padr) 4px var(--padl); }
+    header h1 { flex: none; flex-direction: row; gap: 6px; }
+    .logo-spade { width: 22px; height: 22px; margin: 0; }
+    .titlerow { width: auto; }
+    .gline { display: none; }
+    .brand { font-size: 21px; }
+    /* so klein ist der 3D-Titel kaum lesbar, deshalb hier die flache Goldschrift */
+    .brand canvas.logo3d { display: none; }
+    html.has3d .brand.logo3d-on { background: linear-gradient(180deg, #fff3c0, #f0cd6a 55%, #c8932c) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+    nav { flex: 1 1 auto; min-width: 0; max-width: 460px; gap: 8px; margin: 0 auto; padding: 0; }
+    nav .step { font-size: 14px; gap: 7px; }
+    nav .step .n { width: 28px; height: 28px; font-size: 13px; }
+    nav .step.title { font-size: 16px; padding: 0; }
+    #histBtn { position: static; order: 3; flex: none; padding: 5px 11px; font-size: 13px; }
+    #histBtn span { display: inline; }
+    /* Inhalt: Abstand zur Kameraaussparung, engere Karten */
+    main { padding: 6px var(--padr) 10px var(--padl); }
+    .card { padding: 14px; border-radius: 18px; margin-bottom: 12px; }
+    .flabel { margin: 12px 2px 6px; font-size: 14px; }
+    .sechead { margin: 16px 2px 10px !important; font-size: 12.5px !important; letter-spacing: .1em !important; }
+    .selwrap > select { padding-top: 10px; padding-bottom: 10px; font-size: 16px; }
+    input.goldfield { padding: 10px 16px; font-size: 16px; }
+    .btnrow3 { margin-top: 12px; }
+    .btnrow3 > .btn { padding: 9px 8px; font-size: 15px; }
+    .chiplist { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+    .chiprow { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 6px 10px; padding: 8px 10px 8px 8px; border-radius: 16px; }
+    .cr-chip .chip svg { width: 56px; height: 56px; }
+    html.has3d .cr-chip .c3d.single { width: 80px; height: 80px; margin: -10px; }
+    .cr-mid { gap: 6px; }
+    .chiprow input.lbl { font-size: 21px; }
+    input[type=color].swatch { width: 42px; height: 32px; }
+    .cr-val { padding-left: 10px; }
+    .moneywrap, .moneywrap input.money { font-size: 17px; }
+    .moneywrap input.money { width: 54px; }
+    .stepper button.icon, html.chrome3d .stepper button.icon { width: 44px; height: 40px; font-size: 24px; }
+    .stepper input.num { width: 40px; font-size: 17px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .chipcol { min-width: 0; gap: 6px; }
+    html.has3d .c3d.stack { width: 63px; height: 90px; margin: -10px 0 -4px; }
+    /* Summen: eine schmale Zeile statt der hohen Goldkarte, damit nichts verdeckt wird */
+    .sticky-sum { bottom: 0; margin-top: 12px; padding: 6px 14px; border-radius: 14px; }
+    .sticky-sum .big, .sumcard .big { font-size: 21px; }
+    .sumcard { min-height: 0; padding: 0; }
+    .sum-art, .sum-line { display: none; }
+    .sum-txt { display: flex; align-items: center; gap: 14px; padding: 6px 14px; }
+    .sum-l { font-size: 14px; gap: 8px; }
+    .sum-l .coins { width: 20px; height: 20px; }
+    .sum-chips { margin: 0; font-size: 15px; }
+    .sumcard .big { margin-left: auto; }
+    /* Untere Leiste flacher; der Abstand zum Home-Balken bleibt */
+    #footbar { padding: 4px var(--padr) max(8px, calc(env(safe-area-inset-bottom) - 4px)) var(--padl); }
+    #footbar > .navbar > .btn { min-height: 42px; padding: 7px 16px; font-size: 16px; border-radius: 14px; }
+    #footbar .btn.cta { font-size: 16px; }
+    #footbar .btn.cta .ico { width: 21px; height: 21px; }
+    /* Dialoge: breiter und flacher */
+    dialog { width: calc(100vw - var(--padl) - var(--padr)); max-width: 780px; max-height: calc(100% - 16px); padding: 14px 16px; border-radius: 18px; }
+    dialog h2 { font-size: 18px; margin-bottom: 10px; }
+    dialog button.btn { padding: 9px 16px; font-size: 16px; }
+  }
   @media (prefers-reduced-motion: reduce) { button.btn::after, html.metal3d button.icon::after { transform: none; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
