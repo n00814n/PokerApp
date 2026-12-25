@@ -37,7 +37,7 @@
   html, body, button, input, select, a, label, .c3d { touch-action: manipulation; }
   html { background: var(--felt-dark); }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* Safari vergrößert Text im Querformat sonst von selbst */
-  body { margin: 0; color: var(--ink); min-height: 100vh;
+  body { margin: 0; color: var(--ink);
     font: 17px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background:
       radial-gradient(ellipse 80% 55% at 50% 18%, rgba(60, 170, 110, .45), transparent 70%),
@@ -51,7 +51,9 @@
   /* Fest wie eine App: Kopfzeile oben und Weiter-Leiste unten stehen still, nur der Inhalt dazwischen scrollt senkrecht.
      Kein seitliches Verschieben und kein Nachfedern („Gummiband“) am Rand. */
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  /* 100vh ist in Safari die Höhe OHNE dessen Leisten, also mehr als man sieht. Als Mindesthöhe schob es die untere Leiste
+     mit „Weiter“ und „Zurück“ aus dem Bild. Deshalb hier nur 100dvh (sichtbare Höhe) und nirgends eine Mindesthöhe. */
+  body { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
   header { flex: none; }
   #scroller { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
     overscroll-behavior: none; position: relative; z-index: 1; }
@@ -1317,7 +1319,12 @@ function renderView() {
     const cur = STEPS.findIndex(st => st[0] === S.tab);
     nav.innerHTML = STEPS.map(([k, l], i) => `${i ? `<i class="sline${i <= cur ? " on" : ""}"></i>` : ""}<span class="step ${i === cur ? "active" : i < cur ? "done" : ""}"><span class="n">${i < cur ? "✓" : i + 1}</span><span class="l">${l}</span></span>`).join("");
   }
-  document.getElementById("histBtn").style.display = S.game || S.tab === "history" ? "none" : "";
+  // Auf der Verlauf-Seite wird der Knopf oben zum Zurück-Knopf, damit man auch ohne die untere Leiste immer herauskommt
+  const hb = document.getElementById("histBtn"), inHist = S.tab === "history";
+  hb.style.display = S.game && !inHist ? "none" : "";
+  hb.dataset.to = inHist ? (S.game ? "game" : "sets") : "history";
+  hb.setAttribute("aria-label", inHist ? "Zurück" : "Verlauf");
+  hb.innerHTML = inHist ? `${ICO.left}<span>Zurück</span>` : `${ICO.hist}<span>Verlauf</span>`;
   const y = scroller.scrollTop;
   app.innerHTML = views[S.tab]();
   // Weiter-/Zurück-Leiste unten fest anzeigen (die Knöpfe funktionieren dort genauso)
@@ -1541,7 +1548,6 @@ document.addEventListener("keydown", e => {
 document.querySelector(".deco-cards").innerHTML = decoCardsArt();
 document.querySelector(".deco-chips").innerHTML = decoChipsArt();
 document.querySelector(".logo-spade").innerHTML = `<svg viewBox="0 0 24 24"><path d="${SPADE}" fill="none" stroke="url(#gStroke)" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
-document.getElementById("histBtn").innerHTML = `${ICO.hist}<span>Verlauf</span>`;
 render();
 
 /* ---------- Beim Antippen läuft einmal ein Glanzstreifen über die Taste (Neigen und Spiegelungen: src/tilt.js, src/chrome.js) ---------- */
@@ -1556,8 +1562,8 @@ render();
 })();
 
 /* ---------- Untere Leiste immer im sichtbaren Bereich ----------
-   Safari meldet nach dem Drehen oder Schließen der Tastatur manchmal noch die alte Höhe oder lässt die Seite verschoben stehen.
-   Dann läge die Leiste mit „Weiter“ unter dem Bildschirmrand. */
+   Zusätzliche Absicherung: Safari meldet nach dem Drehen oder Schließen der Tastatur manchmal noch die alte Höhe
+   oder lässt die Seite verschoben stehen. */
 (() => {
   const vv = window.visualViewport;
   if (!vv) return;
