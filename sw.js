@@ -1,12 +1,14 @@
 /* Poker-Kasse: Service Worker für den Offline-Start.
    Seite: erst Netz (max. 3 s), sonst die gespeicherte Version. Icons/Manifest/fx3d.v*.js: aus dem Cache, im Hintergrund aktualisiert.
    Passt eine neue 3D-Datei nicht mehr zur alten Seite, bekommt sie eine neue Nummer im Namen (hier, in index.html und package.json).
+   GitHub Pages erlaubt dem Browser, Dateien 10 Minuten aus seinem eigenen Zwischenspeicher zu nehmen. Deshalb wird hier überall
+   ausdrücklich nachgefragt (no-cache/reload), sonst erscheint nach einem Update trotz Neustart noch die alte Version.
    Bei Änderungen an index.html muss hier nichts geändert werden, die Seite wird bei jedem Online-Start aktualisiert. */
-const CACHE = "poker-kasse-v4";
+const CACHE = "poker-kasse-v5";
 const SHELL = ["./", "index.html", "fx3d.v4.js", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
@@ -25,7 +27,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   if (req.mode === "navigate") {
-    const net = fetch(req).then(res => {
+    const net = fetch(req.url, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
       return res;
     });
@@ -35,7 +37,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   // aus dem Cache liefern und im Hintergrund aktualisieren, damit nichts veraltet
-  const net = fetch(req).then(res => {
+  const net = fetch(req.url, { cache: "no-cache" }).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
   });
