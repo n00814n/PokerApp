@@ -60,7 +60,11 @@
   #footbar { flex: none; position: relative; z-index: 20; padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
     background: linear-gradient(180deg, #2c1b10 0%, #1c110a 100%);
     box-shadow: 0 -6px 18px rgba(0,0,0,.5), inset 0 2px 0 rgba(212,175,55,.55); }
-  #footbar:empty { display: none; }
+  /* Startkapital-Karte: feste Zeile zwischen Inhalt und unterer Leiste. Früher klebte sie mit position: sticky im Scrollbereich,
+     dabei musste Safari sie beim Drehen laufend neu einpassen und sie konnte flackern. */
+  #dock { flex: none; position: relative; z-index: 19; padding: 8px 16px 2px; }
+  #dock > .sumcard { position: relative; bottom: auto; max-width: 968px; margin: 0 auto; }
+  #dock:empty, #footbar:empty { display: none; }
   #footbar > .navbar { max-width: 968px; margin: 0 auto; }
 
   /* Kopfzeile wie die Bande eines Pokertischs */
@@ -470,7 +474,7 @@
     background: radial-gradient(ellipse 70% 120% at 85% 100%, rgba(240, 190, 80, .16), transparent 70%), linear-gradient(180deg, #18291f, #0b1711);
     box-shadow: 0 -10px 30px rgba(0,0,0,.35), 0 12px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(255, 236, 180, .18); }
   .sticky-sum .big { font-size: 30px; }
-  .sumcard { position: sticky; bottom: 8px; display: flex; align-items: stretch; justify-content: space-between; padding: 0; margin-top: 18px; overflow: hidden; min-height: 132px; }
+  .sumcard { position: relative; display: flex; align-items: stretch; justify-content: space-between; padding: 0; overflow: hidden; min-height: 132px; }
   .sum-txt { position: relative; z-index: 1; padding: 16px 20px 14px; flex: 1 1 auto; min-width: 0; }
   .sum-l { display: flex; align-items: center; gap: 10px; color: #dfe6e0; font-size: 16px; }
   .sum-l .coins { width: 26px; height: 26px; }
@@ -525,7 +529,8 @@
     .cr-val { padding-left: 10px; }
     .moneywrap, .moneywrap input.money { font-size: 17px; }
     .moneywrap input.money { width: 54px; }
-    .sumcard { min-height: 100px; bottom: 6px; }
+    .sumcard { min-height: 100px; }
+    #dock { padding: 6px 12px 0; }
     .sum-txt { padding: 12px 16px 10px; }
     .sum-l { font-size: 14px; gap: 8px; }
     .sum-l .coins { width: 22px; height: 22px; }
@@ -700,6 +705,7 @@
     /* Summen: eine schmale Zeile statt der hohen Goldkarte, damit nichts verdeckt wird */
     .sticky-sum { bottom: 0; margin-top: 12px; padding: 6px 14px; border-radius: 14px; }
     .sticky-sum .big, .sumcard .big { font-size: 21px; }
+    #dock { padding: 4px var(--padr) 0 var(--padl); }
     .sumcard { min-height: 0; padding: 0; }
     .sum-art, .sum-line { display: none; }
     .sum-txt { display: flex; align-items: center; gap: 14px; padding: 6px 14px; }
@@ -739,6 +745,7 @@
   <radialGradient id="inlay" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#e6dcc2"/></radialGradient>
 </defs></svg>
 <div id="scroller"><main id="app"></main></div>
+<div id="dock"></div>
 <footer id="footbar"></footer>
 <dialog id="dlg"></dialog>
 
@@ -1082,7 +1089,7 @@ try { migrate(); } catch (e) { console.error(e); } // Fehler zeigt danach die No
 
 /* ---------- Ansichten ---------- */
 const app = document.getElementById("app");
-const scroller = document.getElementById("scroller"), footbar = document.getElementById("footbar");
+const scroller = document.getElementById("scroller"), footbar = document.getElementById("footbar"), dock = document.getElementById("dock");
 const scrollTop = () => { scroller.scrollTop = 0; };
 const views = {};
 const STEPS = [["sets", "Chip-Set"], ["newgame", "Spieler"], ["game", "Spiel"], ["end", "Abrechnung"]];
@@ -1298,6 +1305,7 @@ function render() {
 function renderError(err) {
   document.getElementById("nav").innerHTML = `<span class="step title">Problem</span>`;
   document.getElementById("histBtn").style.display = "none";
+  dock.textContent = "";
   app.innerHTML = `<div class="card"><h2>Hier ist etwas schiefgegangen</h2>
       <p>Deine Daten sind noch da. Sichere sie am besten zuerst als Backup.</p>
       <p class="muted">Fehler: ${esc(err && err.message || err)}</p>
@@ -1328,6 +1336,9 @@ function renderView() {
   const y = scroller.scrollTop;
   app.innerHTML = views[S.tab]();
   // Weiter-/Zurück-Leiste unten fest anzeigen (die Knöpfe funktionieren dort genauso)
+  const sum = app.querySelector(".sumcard");
+  dock.textContent = "";
+  if (sum) dock.appendChild(sum);
   footbar.textContent = "";
   const navbar = app.querySelector(":scope > .navbar");
   if (navbar) footbar.appendChild(navbar);
@@ -1572,7 +1583,7 @@ render();
     const a = document.activeElement;
     if (vv.scale > 1.01 || (a && a.matches("input:not([type=color]), select, textarea"))) return; // Tastatur offen oder herangezoomt
     if (window.scrollY || document.body.scrollTop) { window.scrollTo(0, 0); document.body.scrollTop = 0; }
-    document.body.style.height = "";
+    if (document.body.style.height) document.body.style.height = "";
     if (document.body.getBoundingClientRect().bottom > vv.offsetTop + vv.height + 1) document.body.style.height = Math.floor(vv.height) + "px";
   };
   const later = () => { clearTimeout(timer); timer = setTimeout(fit, 250); };

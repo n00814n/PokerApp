@@ -79,6 +79,7 @@ function setGoal(x, y) {
 /* ---------- Sensor ---------- */
 let bx = null, by = null, lastOri = 0;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+let calmUntil = 0;
 function onOrient(e) {
   if (e.beta == null || e.gamma == null) return;
   // Schwerkraft im Koordinatensystem des Geräts: anders als beta/gamma springt sie nicht, wenn das Gerät aufrecht steht
@@ -89,6 +90,8 @@ function onOrient(e) {
   const sx = gx * Math.cos(a) + gy * Math.sin(a), sy = gy * Math.cos(a) - gx * Math.sin(a);
   const ax = Math.asin(Math.max(-1, Math.min(1, sx))), ay = Math.atan2(sy, gz);
   const now = performance.now();
+  // Während sich der Bildschirm dreht, bleiben die Spiegelungen stehen: Safari braucht die Zeit zum Umbauen der Seite
+  if (now < calmUntil) return;
   if (bx === null) { bx = ax; by = ay; }
   const k = 1 - Math.exp(-Math.min(0.2, (now - lastOri) / 1000) / REST_S); lastOri = now;
   bx += (ax - bx) * k; by = wrap(by + wrap(ay - by) * k);
@@ -110,7 +113,10 @@ export function initTilt() {
   const D = window.DeviceOrientationEvent;
   if (D && typeof D.requestPermission !== "function") enable();
   document.addEventListener("click", enable, true);
-  const rebase = () => { bx = by = null; };
+  const rebase = () => {
+    bx = by = null; calmUntil = performance.now() + 700;
+    goal.x = goal.y = pos.x = pos.y = vel.x = vel.y = 0; swayUntil = 0; refresh();
+  };
   addEventListener("orientationchange", rebase);
   if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", rebase);
   if (matchMedia("(pointer: fine)").matches)
