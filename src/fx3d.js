@@ -1,17 +1,18 @@
-// 3D-Effekte für die Poker-Kasse. Wird mit esbuild zu fx3d.js gebündelt (npm run build).
+// 3D-Effekte für die Poker-Kasse. Wird mit esbuild zu fx3d.v4.js gebündelt (npm run build).
 // Fällt die Datei weg oder fehlt WebGL, zeigt die App weiter die bisherigen flachen Grafiken.
 //  - 3D-Chipstapel beim Zählen, 3D-Chip im Chip-Set (mit Goldring und goldenem Strichkranz)
 //  - 3D-Goldtitel „Poker-Kasse“, der sich bewegt und auf das Neigen des Geräts reagiert
-//  - Chrom-Knöpfe (+ / −) als vorgerendertes 3D-Bild
+//  - lebendiges Chrom für Gold-Tasten, Silber-Knöpfe, Summenrahmen, Pik und Münzen
 //  - Chip-Regen mit Physik
 // Alles mit Casino-Lichtumgebung (Spiegelungen) und Bloom (Glanzpunkte strahlen über).
 import * as THREE from "three";
 import { casinoEnv, setupRenderer, Bloom } from "./gfx.js";
 import { chipMaterials, ghostMaterials, chipGeo, H } from "./chips.js";
 import { initLogo } from "./logo.js";
-import { chromeButtonImage } from "./chrome.js";
+import { initChrome, mountChrome } from "./chrome.js";
+import { initTilt, sway } from "./tilt.js";
 import { rain } from "./rain.js";
-import { renderMetal } from "./metal.js";
+import { chipStacksImage } from "./metal.js";
 
 const MAXV = 20;         // so viele Chips zeigt ein Stapel höchstens
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -175,29 +176,21 @@ function supported() {
   try { const c = document.createElement("canvas"); return !!(window.WebGL2RenderingContext && c.getContext("webgl2")); } catch (e) { return false; }
 }
 async function start() {
+  initTilt();
   if (!supported()) return;
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
   try { initStacks(); } catch (e) { console.warn("3D nicht verfügbar", e); return; }
   const root = document.documentElement;
   root.classList.add("has3d");
-  window.Chip3D = { mount, rain: chips => { if (!reduced) rain(chips); } };
+  window.Chip3D = { mount: r => { mount(r); mountChrome(); }, rain: chips => { if (!reduced) rain(chips); } };
   mount(document);
-  try {
-    const url = chromeButtonImage(Math.round(48 * DPR()));
-    root.style.setProperty("--chrome-btn", `url(${url})`);
-    root.classList.add("chrome3d");
-  } catch (e) { console.warn("Chrom-Knöpfe nicht verfügbar", e); }
-  try { initLogo(document.querySelector(".brand"), reduced); } catch (e) { console.warn("3D-Titel nicht verfügbar", e); }
-  // vorberechnetes Metall (Gold-/Silber-Knöpfe, Pik, Münzstapel, Zier-Chips) kurz nach dem Start, damit die Seite sofort steht
+  try { initChrome(); } catch (e) { console.warn("Chrom nicht verfügbar", e); root.classList.remove("chromelive"); }
+  try { initLogo(document.querySelector(".brand")); } catch (e) { console.warn("3D-Titel nicht verfügbar", e); }
+  sway();
+  // Zier-Chips kurz nach dem Start, damit die Seite sofort steht
   setTimeout(() => {
-    try {
-      const m = renderMetal(DPR());
-      window.METAL = m;
-      root.style.setProperty("--gold-plate", `url(${m.gold})`);
-      root.style.setProperty("--silver-plate", `url(${m.silver})`);
-      root.classList.add("metal3d");
-      window.dispatchEvent(new Event("metal-ready"));
-    } catch (e) { console.warn("Metall nicht verfügbar", e); }
+    try { document.querySelector(".deco-chips").innerHTML = `<img src="${chipStacksImage(DPR())}" alt="">`; }
+    catch (e) { console.warn("Zier-Chips nicht verfügbar", e); }
   }, 60);
 }
 start();

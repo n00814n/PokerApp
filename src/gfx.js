@@ -46,9 +46,8 @@ export function casinoEnv(renderer) {
 
 /* ---------- Metalle ---------- */
 export const GOLD_LINEAR = new THREE.Color().setRGB(1.0, 0.766, 0.336);   // physikalisch: Reflexionsfarbe von Gold
+export const GOLD_RICH = new THREE.Color().setRGB(1.0, 0.64, 0.17);        // satteres Gold für das helle Chrom-Studio, sonst wirkt es wie Messing
 export const GOLD_SRGB = "#" + GOLD_LINEAR.getHexString(THREE.SRGBColorSpace);
-export const goldMaterial = (roughness = 0.2) => new THREE.MeshPhysicalMaterial({ color: GOLD_LINEAR, metalness: 1, roughness, clearcoat: 0.35, clearcoatRoughness: 0.08 });
-export const chromeMaterial = (roughness = 0.08) => new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(0.92, 0.93, 0.95), metalness: 1, roughness });
 
 export function setupRenderer(renderer, exposure = 1) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;

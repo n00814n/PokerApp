@@ -1,8 +1,9 @@
 /* Poker-Kasse: Service Worker für den Offline-Start.
-   Seite: erst Netz (max. 3 s), sonst die gespeicherte Version. Icons/Manifest/fx3d.js: aus dem Cache, im Hintergrund aktualisiert.
+   Seite: erst Netz (max. 3 s), sonst die gespeicherte Version. Icons/Manifest/fx3d.v*.js: aus dem Cache, im Hintergrund aktualisiert.
+   Passt eine neue 3D-Datei nicht mehr zur alten Seite, bekommt sie eine neue Nummer im Namen (hier, in index.html und package.json).
    Bei Änderungen an index.html muss hier nichts geändert werden, die Seite wird bei jedem Online-Start aktualisiert. */
-const CACHE = "poker-kasse-v3";
-const SHELL = ["./", "index.html", "fx3d.js", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "poker-kasse-v4";
+const SHELL = ["./", "index.html", "fx3d.v4.js", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -33,7 +34,7 @@ self.addEventListener("fetch", e => {
       caches.match("index.html").then(r => r || net)));
     return;
   }
-  // aus dem Cache liefern und im Hintergrund aktualisieren, damit z. B. fx3d.js nicht veraltet
+  // aus dem Cache liefern und im Hintergrund aktualisieren, damit nichts veraltet
   const net = fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
