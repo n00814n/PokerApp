@@ -615,18 +615,19 @@
     background-size: 300% 100%, 100% 170%; background-repeat: no-repeat; background-position: calc(38% - var(--sx) * 60%) 0, 0 calc(50% - var(--sy) * 40%);
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: none; }
   .moneywrap, .moneywrap input.money, .cr-val .moneywrap span { color: #f2f4f5; }
-  /* Lebendiges Chrom: das Metall zeichnet src/chrome.js in ein Canvas hinter der Beschriftung */
-  canvas.chromecv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
-  html.chromelive button.btn:not(.sec):not(.danger):not(.ghost) { isolation: isolate; border: 0; background: #7a5310; color: #241402;
+  /* Lebendiges Chrom: das Metall zeichnet src/chrome.js in ein Canvas unter der Beschriftung. Der CSS-Verlauf bleibt darunter liegen, falls das Canvas leer ist */
+  canvas.chromecv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  .chromelbl { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: inherit; min-width: 0; }
+  html.chromelive button.btn:not(.sec):not(.danger):not(.ghost) { isolation: isolate; border: 0; background: var(--gold-bar); color: #241402;
     text-shadow: 0 0 3px rgba(255,236,170,.95), 0 0 8px rgba(255,226,140,.8), 0 1px 0 rgba(255,250,220,.9);
     box-shadow: 0 12px 28px rgba(214,160,50,.28), 0 3px 0 #4a3004, 0 6px 12px rgba(0,0,0,.45); }
   html.chromelive button.btn:not(.sec):not(.danger):not(.ghost):active { box-shadow: 0 5px 14px rgba(214,160,50,.25), 0 1px 0 #4a3004; }
   html.chromelive button.btn:not(.sec):not(.danger):not(.ghost) .ico { filter: drop-shadow(0 0 2px rgba(255,236,170,.95)); }
-  html.chromelive button.icon, html.chromelive .stepper button.icon { position: relative; isolation: isolate; overflow: hidden; border: 0; background: #6b7379;
+  html.chromelive button.icon, html.chromelive .stepper button.icon { position: relative; isolation: isolate; overflow: hidden; border: 0; background: linear-gradient(180deg, #f2f4f6, #9aa3a9 55%, #d5dade);
     color: #0b0f12; font-weight: 800; text-shadow: 0 0 3px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.8);
     box-shadow: 0 4px 10px rgba(0,0,0,.55), 0 1px 0 rgba(0,0,0,.6); }
   html.chromelive .stepper button.icon { font-size: 28px; }
-  html.chromelive nav .step.active .n { position: relative; isolation: isolate; background: none; text-shadow: 0 0 3px #ffe9a6, 0 0 5px #ffe9a6; }
+  html.chromelive nav .step.active .n { position: relative; isolation: isolate; background: var(--gold-bar); text-shadow: 0 0 3px #ffe9a6, 0 0 5px #ffe9a6; }
   html.chromelive .sumcard::after { display: none; }
   html.chromelive .sumcard > canvas { z-index: 2; }
   html.chromelive .sum-art > canvas, html.chromelive .logo-spade > canvas { position: static; z-index: auto; }
@@ -1552,6 +1553,25 @@ render();
     b.classList.remove("glint"); void b.offsetWidth; b.classList.add("glint");
     setTimeout(() => b.classList.remove("glint"), 700);
   }, { passive: true });
+})();
+
+/* ---------- Untere Leiste immer im sichtbaren Bereich ----------
+   Safari meldet nach dem Drehen oder Schließen der Tastatur manchmal noch die alte Höhe oder lässt die Seite verschoben stehen.
+   Dann läge die Leiste mit „Weiter“ unter dem Bildschirmrand. */
+(() => {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  let timer = 0;
+  const fit = () => {
+    const a = document.activeElement;
+    if (vv.scale > 1.01 || (a && a.matches("input:not([type=color]), select, textarea"))) return; // Tastatur offen oder herangezoomt
+    if (window.scrollY || document.body.scrollTop) { window.scrollTo(0, 0); document.body.scrollTop = 0; }
+    document.body.style.height = "";
+    if (document.body.getBoundingClientRect().bottom > vv.offsetTop + vv.height + 1) document.body.style.height = Math.floor(vv.height) + "px";
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(fit, 250); };
+  vv.addEventListener("resize", later);
+  addEventListener("orientationchange", later); addEventListener("focusout", later); addEventListener("pageshow", later);
 })();
 
 /* ---------- Offline-Start und dauerhafter Speicher ---------- */

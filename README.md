@@ -30,7 +30,7 @@ Diese Version ergänzt echte 3D-Effekte mit [Three.js](https://threejs.org) und 
 - 3D-Chipstapel beim Zählen (Spielende, Ausstieg, Nachkauf): Chips fallen bei „+“ auf den Stapel und werden bei „−“ abgehoben.
 - 3D-Stapel bei „Chips im Spiel“ und ein drehender 3D-Chip im Chip-Set.
 - Chip-Regen mit echter Physik, wenn die Abrechnung aufgeht und beim Speichern.
-- Lebendiges Chrom: Titel, Pik, Gold-Tasten, Silber-Knöpfe, Summenrahmen und Münzen spiegeln alle dasselbe Fotostudio (`src/studio.js`) mit harter Horizontlinie und hellen Lichtleisten. Die Tasten berechnet ein Shader pro Pixel (`src/chrome.js`), die Beschriftung bleibt normales HTML.
+- Lebendiges Chrom: Titel, Pik, Gold-Tasten, Silber-Knöpfe, Summenrahmen und Münzen spiegeln alle dasselbe Fotostudio (`src/studio.js`) mit harter Horizontlinie und hellen Lichtleisten. Die Tasten berechnet ein Shader pro Pixel als polierte Barren mit geschliffener Fase und schrägen Lichtstreifen (`src/chrome.js`), die Beschriftung bleibt normales HTML in einer eigenen Ebene darüber.
 - Bewegung (`src/tilt.js`): Neigen, Maus, Scrollen und Antippen laufen über eine gemeinsame gedämpfte Feder mit der vollen Bildrate des Displays. Steht alles still, wird nichts gezeichnet. iPhone und iPad fragen beim ersten Tippen einmal nach Erlaubnis. Bei „Bewegung reduzieren“ gibt es nur Standbilder.
 - Goldring und goldener Strichkranz auf den Chips, Bloom: helle Glanzpunkte strahlen leicht über.
 

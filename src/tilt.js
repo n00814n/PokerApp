@@ -4,7 +4,7 @@
 // Ist alles in Ruhe, steht die Schleife still und kostet keinen Akku.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const STIFF = 150, DAMP = 19;            // Feder: folgt in etwa 0,15 s und schwingt kaum merklich nach
+const STIFF = 200, DAMP = 28;            // Feder: folgt in etwa 0,14 s und schwingt nicht nach (sonst wirkt das Metall flüssig)
 const RANGE = 0.36;                      // Neigung in Bogenmaß (rund 20°), bei der die Spiegelung fast ganz ausgelenkt ist
 const REST_S = 7;                        // so schnell wird eine neue Haltung zur Ruhelage
 const WAKE = 0.012, SLEEP = 0.0015;
@@ -56,7 +56,7 @@ const run = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(fr
 
 /** Einmal neu zeichnen, z. B. beim Scrollen */
 export function refresh() { dirty = true; run(); }
-/** Kurzer Anstoß: das Licht schwappt einmal über das Metall und beruhigt sich wieder */
+/** Kurzer Anstoß: das Licht zuckt einmal über das Metall */
 export function nudge(x, y) { if (reduced) return; vel.x += x; vel.y += y; run(); }
 /** Glanz-Phase: die Spiegelungen wiegen sich ein paar Sekunden */
 export function sway(ms = SWAY_MS) {

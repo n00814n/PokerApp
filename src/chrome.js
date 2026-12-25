@@ -7,12 +7,12 @@ import { setupRenderer } from "./gfx.js";
 import { onTilt, tilt, refresh, nudge } from "./tilt.js";
 import { coinScene, spadeScene } from "./metal.js";
 
-/* ---------- Flächen: gewölbte Platte mit Wulst am Rand, Spiegelung pro Pixel berechnet ---------- */
+/* ---------- Flächen: polierter Barren mit geschliffener Fase, Spiegelung pro Pixel berechnet ---------- */
 const FRAG = `
 precision highp float;
 uniform vec2 uSize;     // Größe in CSS-Pixeln
 uniform float uRadius, uBead, uSilver, uHollow, uScale;
-uniform vec2 uTilt, uPos;
+uniform vec2 uTilt, uPos, uCenter;
 varying vec2 vUv;
 ${ENV_GLSL}
 float sdf(vec2 p, vec2 h, float r) { vec2 q = abs(p) - (h - r); return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
@@ -21,35 +21,43 @@ vec2 dir(vec2 p, vec2 h, float r) {
   if (q.x > 0.0 && q.y > 0.0) return normalize(q) * s;
   return q.x > q.y ? vec2(s.x, 0.0) : vec2(0.0, s.y);
 }
+// polierte, ebene Fläche: gerade Bänder mit harter Kante wie im Goldtitel, keine Wellen
+float faceLight(vec2 p, vec2 h) {
+  float v = p.y / h.y;
+  float hz = 0.40 - uTilt.y * 0.85 - uPos.y * 0.10;                  // Horizontlinie, wandert beim Kippen
+  float up = mix(1.75, 0.66, smoothstep(0.0, 0.85, v - hz));          // Himmel: über der Linie gleißend
+  float down = mix(0.32, 0.92, smoothstep(0.0, 1.25, hz - v));       // Boden: unter der Linie satt, nach unten heller
+  return mix(down, up, smoothstep(-0.012, 0.012, v - hz));
+}
+// Lichtleisten schräg über den ganzen Bildschirm: benachbarte Tasten fangen dasselbe Licht nacheinander ein
+float streak(vec2 p) {
+  float s = uCenter.x + p.x + 0.55 * (uCenter.y + p.y) - uTilt.x * 330.0;
+  s = mod(s, 310.0) - 155.0;
+  float e = 0.8;
+  return eBand(s, -11.0, 11.0, e) + 0.75 * eBand(s, 17.0, 21.0, e);
+}
 vec3 shade(vec2 p) {
   vec2 h = uSize * 0.5;
   float r = min(uRadius, min(h.x, h.y));
   float t = -sdf(p, h, r);                       // Abstand zum Rand nach innen
-  vec2 g = dir(p, h, r), n;
-  float ao = 1.0, face = 0.0;
-  if (t < uBead) {                               // runder Wulst: von außen steil über den Scheitel nach innen
-    n = g * sin(cos(3.14159 * clamp(t / uBead, 0.0, 1.0)) * 1.15);
-    ao = mix(0.55, 1.0, smoothstep(0.0, 0.9, uBead - t));
-  } else {
-    float f = t - uBead;
-    // leicht bauchige Platte; am Rand rollt sie weich ab, die Wellen lassen das Metall flüssig wirken
-    n = vec2(p.x / h.x * 0.34, p.y / h.y * 0.30);
-    n += vec2(sin(p.y * 0.085 + p.x * 0.013 + 1.0), sin(p.x * 0.031 + p.y * 0.05)) * vec2(0.030, 0.026);
-    n += g * 0.62 * exp(-f / 2.6);
-    ao = mix(0.45, 1.0, smoothstep(0.0, 1.6, f));
-    face = smoothstep(2.0, 9.0, f);
+  vec2 g = dir(p, h, r);
+  vec3 F0 = mix(vec3(1.0, 0.57, 0.10), vec3(0.93, 0.95, 0.98), uSilver);
+  float glint = streak(p);
+  if (t < uBead || uHollow > 0.5) {              // geschliffene Fase mit klaren Facetten
+    float outer = uHollow > 0.5 ? step(t, uBead * 0.55) : 1.0;
+    vec2 n = g * mix(-0.46, 0.50, outer);
+    vec3 N = vec3(n, sqrt(1.0 - dot(n, n)));
+    vec3 R = vec3(2.0 * N.z * N.xy, 2.0 * N.z * N.z - 1.0);
+    float ay = uTilt.x * 0.95 + uPos.x * 0.35, ax = uTilt.y * 0.62;
+    R.yz = mat2(cos(ax), sin(ax), -sin(ax), cos(ax)) * R.yz;
+    R.xz = mat2(cos(ay), sin(ay), -sin(ay), cos(ay)) * R.xz;
+    return (max(chromeEnv(R), vec3(0.10)) + glint * 5.0) * F0;
   }
-  vec3 N = normalize(vec3(n, sqrt(max(0.02, 1.0 - dot(n, n)))));
-  vec3 R = vec3(2.0 * N.z * N.xy, 2.0 * N.z * N.z - 1.0);
-  // Neigen dreht den Raum um das Metall, die Lage auf dem Bildschirm verschiebt den Blickwinkel
-  float ay = uTilt.x * 0.95 + uPos.x * 0.35, ax = uTilt.y * 0.62 + uPos.y * 0.10 + 0.34;
-  R.yz = mat2(cos(ax), sin(ax), -sin(ax), cos(ax)) * R.yz;
-  R.xz = mat2(cos(ay), sin(ay), -sin(ay), cos(ay)) * R.xz;
-  vec3 c = chromeEnv(R);
-  c = mix(c, max(c, vec3(0.27)), face * 0.85);    // hinter der Beschriftung nie ganz schwarz, damit sie lesbar bleibt
-  vec3 F0 = mix(vec3(1.0, 0.60, 0.13), vec3(0.93, 0.95, 0.98), uSilver);
-  vec3 F = F0 + (1.0 - F0) * pow(1.0 - N.z, 5.0);
-  return c * F * ao;
+  float f = t - uBead;
+  float groove = mix(0.30, 1.0, smoothstep(0.0, 1.1, f));            // feine dunkle Fuge trennt Fase und Fläche
+  vec3 c = faceLight(p, h) * F0;
+  c += glint * mix(vec3(1.6, 1.2, 0.45), vec3(1.25), uSilver);
+  return c * groove;
 }
 void main() {
   vec2 p = (vUv - 0.5) * uSize;
@@ -92,7 +100,7 @@ function makeCanvas(el, kind, size) {
 function measure(p) {
   const w = p.w = p.el.clientWidth, h = p.h = p.el.clientHeight, r = getComputedStyle(p.el).borderTopLeftRadius;
   p.radius = parseFloat(r) * (r.endsWith("%") ? Math.min(w, h) / 100 : 1) || 0;
-  p.bead = p.kind === "frame" ? 3.5 : Math.min(w, h) < 50 ? 3 : 4;
+  p.bead = p.kind === "frame" ? 4 : Math.min(w, h) < 40 ? 2 : Math.min(w, h) < 50 ? 2.5 : 3;
   return p;
 }
 
@@ -107,6 +115,10 @@ export function mountChrome() {
     if (!w || !h) return;                        // z. B. Dialog noch nicht offen
     const cv = makeCanvas(el, kind, w + "x" + h);
     if (kind === "coins" || kind === "spade") el.textContent = "";
+    if (kind === "gold" || kind === "silver") {
+      // Beschriftung in eine eigene Ebene über dem Metall. Ein Canvas mit negativem z-index wäre kürzer, aber heikel in Safari
+      const lbl = document.createElement("span"); lbl.className = "chromelbl"; lbl.append(...el.childNodes); el.append(lbl);
+    }
     el.prepend(cv);
     parts.push(measure({ el, cv, kind }));
   });
@@ -127,7 +139,7 @@ function draw(t) {
     if (!visible(r)) continue;
     // Größe geändert (Drehen des Geräts)
     if (p.el.clientWidth && (p.el.clientWidth !== p.w || p.el.clientHeight !== p.h)) measure(p);
-    list.push({ p, px: ((r.left + r.right) / W - 1), py: ((r.top + r.bottom) / H - 1), w: Math.round(p.w * s), h: Math.round(p.h * s) });
+    list.push({ p, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, px: ((r.left + r.right) / W - 1), py: ((r.top + r.bottom) / H - 1), w: Math.round(p.w * s), h: Math.round(p.h * s) });
   }
   const tl = [];
   for (const el of texts) { const r = el.getBoundingClientRect(); if (visible(r)) tl.push({ el, py: (r.top + r.bottom) / H - 1 }); }
@@ -155,7 +167,7 @@ function draw(t) {
       } else {
         u.uSize.value.set(p.w, p.h); u.uRadius.value = p.radius; u.uBead.value = p.bead; u.uScale.value = s;
         u.uSilver.value = p.kind === "silver" ? 1 : 0; u.uHollow.value = p.kind === "frame" ? 1 : 0;
-        u.uTilt.value.set(t.x, t.y); u.uPos.value.set(i.px, i.py);
+        u.uTilt.value.set(t.x, t.y); u.uPos.value.set(i.px, i.py); u.uCenter.value.set(i.cx, -i.cy);
         mat.uniformsNeedUpdate = true;
         renderer.render(quad, cam);
       }
@@ -189,7 +201,7 @@ export function initChrome() {
   const mat = new THREE.ShaderMaterial({
     transparent: true, blending: THREE.NoBlending, depthTest: false, depthWrite: false, toneMapped: false,
     uniforms: { uSize: { value: new THREE.Vector2() }, uRadius: { value: 0 }, uBead: { value: 4 }, uSilver: { value: 0 }, uHollow: { value: 0 }, uScale: { value: 1 },
-      uTilt: { value: new THREE.Vector2() }, uPos: { value: new THREE.Vector2() } },
+      uTilt: { value: new THREE.Vector2() }, uPos: { value: new THREE.Vector2() }, uCenter: { value: new THREE.Vector2() } },
     vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: FRAG,
   });
   const quad = new THREE.Scene(), plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); plane.frustumCulled = false; quad.add(plane);
@@ -201,6 +213,6 @@ export function initChrome() {
   document.addEventListener("scroll", refresh, { capture: true, passive: true });
   addEventListener("resize", () => requestAnimationFrame(mountChrome), { passive: true }); // nach dem Drehen sind andere Teile sichtbar
   // Antippen gibt dem Licht einen kleinen Schubs
-  document.addEventListener("pointerdown", e => { if (e.target.closest("button")) nudge((e.clientX / innerWidth - 0.5) * 3 || 1, 1.6); }, { passive: true });
+  document.addEventListener("pointerdown", e => { if (e.target.closest("button")) nudge(1.4, 0); }, { passive: true });
   mountChrome();
 }
