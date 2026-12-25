@@ -21,7 +21,7 @@ Wichtig: Die Home-Bildschirm-App hat auf dem iPad einen eigenen Speicher, getren
 
 - `index.html`: die komplette App
 - `sw.js`, `manifest.webmanifest`, `icons/`: Offline-Start und App-Icon
-- `fx3d.js`: 3D-Effekte (gebündelt aus `src/fx3d.js`)
+- `fx3d.v4.js`: 3D-Effekte (gebündelt aus `src/fx3d.js`). Passt eine neue Fassung nicht mehr zur alten Seite, bekommt sie eine neue Nummer im Namen (`index.html`, `sw.js`, `package.json`).
 
 ## 3D-Version (Test-Branch `claude/project-thread-6f9j22`)
 
@@ -30,11 +30,11 @@ Diese Version ergänzt echte 3D-Effekte mit [Three.js](https://threejs.org) und 
 - 3D-Chipstapel beim Zählen (Spielende, Ausstieg, Nachkauf): Chips fallen bei „+“ auf den Stapel und werden bei „−“ abgehoben.
 - 3D-Stapel bei „Chips im Spiel“ und ein drehender 3D-Chip im Chip-Set.
 - Chip-Regen mit echter Physik, wenn die Abrechnung aufgeht und beim Speichern.
-- Echtes 3D-Metall: Titel „Poker-Kasse“ als Goldschrift mit Prägekante (wandernde Glanzlichter, reagiert nach einem Tipp auf das Neigen des iPads), Goldring und goldener Strichkranz auf den Chips, Chrom-Knöpfe für + und −.
-- Casino-Lichtumgebung für Spiegelungen und Bloom: helle Glanzpunkte strahlen leicht über.
-- Vorberechnetes Metall (`src/metal.js`): Gold- und Silberprofil für Knöpfe, goldenes Pik, Münzstapel und Zier-Chips werden beim Start einmal in 3D gerendert und als Bilder eingesetzt. Ein Glanzstreifen folgt dem Neigen des Geräts (das iPad fragt beim ersten Tippen einmal nach Erlaubnis) und läuft beim Antippen über die Tasten.
+- Lebendiges Chrom: Titel, Pik, Gold-Tasten, Silber-Knöpfe, Summenrahmen und Münzen spiegeln alle dasselbe Fotostudio (`src/studio.js`) mit harter Horizontlinie und hellen Lichtleisten. Die Tasten berechnet ein Shader pro Pixel (`src/chrome.js`), die Beschriftung bleibt normales HTML.
+- Bewegung (`src/tilt.js`): Neigen, Maus, Scrollen und Antippen laufen über eine gemeinsame gedämpfte Feder mit der vollen Bildrate des Displays. Steht alles still, wird nichts gezeichnet. iPhone und iPad fragen beim ersten Tippen einmal nach Erlaubnis. Bei „Bewegung reduzieren“ gibt es nur Standbilder.
+- Goldring und goldener Strichkranz auf den Chips, Bloom: helle Glanzpunkte strahlen leicht über.
 
-Die Effekte stecken in `fx3d.js` (gebündelt aus `src/`). Die Titel-Schrift `src/cinzel-title.json` erzeugt `npm run font`. Fehlt WebGL oder die Datei, zeigt die App automatisch die bisherigen flachen Chips.
+Die Effekte stecken in `fx3d.v4.js` (gebündelt aus `src/`). Die Titel-Schrift `src/cinzel-title.json` erzeugt `npm run font`. Fehlt WebGL oder die Datei, zeigt die App automatisch die bisherigen flachen Chips.
 
 Neu bauen nach Änderungen an `src/fx3d.js`:
 
